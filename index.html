@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://units.moonad.net/">
+<meta name="description" content="Moonad.Units brings F#'s units of measure to C#: quantities carry their unit in the type, operators come from dimensional analysis, conversions are exact, and it all costs nothing at run time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://units.moonad.net/">
+<meta property="og:title" content="Moonad.Units — units of measure for C#">
+<meta property="og:description" content="F#'s units of measure for C#: meters and seconds don't mix, conversions are exact, and the units cost nothing at run time.">
+<meta property="og:image" content="https://units.moonad.net/thumbnail.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moonad.Units — units in the type, mistakes at compile time. F#'s units of measure for C#.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moonad.Units — units of measure for C#">
+<meta name="twitter:description" content="F#'s units of measure for C#: meters and seconds don't mix, conversions are exact, and the units cost nothing at run time.">
+<meta name="twitter:image" content="https://units.moonad.net/thumbnail.png?v=1">
+<meta name="twitter:image:alt" content="Moonad.Units — units in the type, mistakes at compile time. F#'s units of measure for C#.">
+<meta name="theme-color" content="#0a1220">
+<title>Moonad.Units — units of measure for C#</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('moonad-units-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+/* Drafting paper by day, blueprint by night; signal orange marks what matters. */
+:root{
+  --bg:#f4f2ec; --bg-2:#ebe8df; --surface:#fffdf8; --ink:#151a23; --muted:#5a616d; --line:#dedacf; --line-2:#cbc6b8;
+  --grid:rgba(21,26,35,.045); --grid-2:rgba(21,26,35,.085); --tick:#9a9484;
+  --accent:#d9541e; --accent-ink:#ac3c0d; --accent-soft:#fbe2d3; --on-accent:#ffffff;
+  --ok:#17804a; --ok-soft:#dcf2e5; --err:#c42d2d; --err-soft:#f9dede;
+  --code-bg:#121821; --code-line:#232c3a; --code-ink:#dfe6ef; --code-muted:#8592a6;
+  --gold:#e9b800; --word:#151a23; --ring:#b9bcc4; --shade:#fff;
+  --shadow:0 1px 2px rgba(21,26,35,.06),0 10px 28px -14px rgba(21,26,35,.22);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1220; --bg-2:#0d1729; --surface:#0f1b2f; --ink:#e6edf7; --muted:#93a3ba; --line:#1c2b44; --line-2:#28395a;
+    --grid:rgba(110,160,240,.06); --grid-2:rgba(110,160,240,.11); --tick:#4d6386;
+    --accent:#ff7a45; --accent-ink:#ff9d74; --accent-soft:#3a1d10; --on-accent:#1b0c04;
+    --ok:#4ade80; --ok-soft:#10301f; --err:#ff6b6b; --err-soft:#3a1517;
+    --code-bg:#060c17; --code-line:#18243a; --code-ink:#dfe6ef; --code-muted:#7d8ba1;
+    --gold:#fcd116; --word:#e6edf7; --ring:#e9e9e9; --shade:#000;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px -16px rgba(0,0,0,.75);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1220; --bg-2:#0d1729; --surface:#0f1b2f; --ink:#e6edf7; --muted:#93a3ba; --line:#1c2b44; --line-2:#28395a;
+  --grid:rgba(110,160,240,.06); --grid-2:rgba(110,160,240,.11); --tick:#4d6386;
+  --accent:#ff7a45; --accent-ink:#ff9d74; --accent-soft:#3a1d10; --on-accent:#1b0c04;
+  --ok:#4ade80; --ok-soft:#10301f; --err:#ff6b6b; --err-soft:#3a1517;
+  --code-bg:#060c17; --code-line:#18243a; --code-ink:#dfe6ef; --code-muted:#7d8ba1;
+  --gold:#fcd116; --word:#e6edf7; --ring:#e9e9e9; --shade:#000;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 34px -16px rgba(0,0,0,.75);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Barlow",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+h1,h2,h3,.display{font-family:"Barlow Condensed",system-ui,sans-serif;letter-spacing:-.005em}
+code,pre,kbd,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.paper{background-color:var(--bg);background-image:linear-gradient(var(--grid-2) 1px,transparent 1px),linear-gradient(90deg,var(--grid-2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px;background-position:-1px -1px}
+
+/* header, with a ruler for a bottom edge */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.3) blur(12px);-webkit-backdrop-filter:saturate(1.3) blur(12px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;pointer-events:none;
+  background:
+    linear-gradient(var(--line-2),var(--line-2)) top/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 8px) top left/100% 4px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 40px) top left/100% 7px no-repeat,
+    repeating-linear-gradient(90deg,var(--accent) 0 1px,transparent 1px 80px) top left/100% 10px no-repeat;opacity:.75}
+.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand svg{height:21px;width:auto;display:block}
+.tag{font:600 13px/1 "JetBrains Mono",monospace;color:var(--accent-ink);border:1.5px solid var(--accent);padding:5px 8px 5px;border-radius:2px;letter-spacing:.02em;background:color-mix(in srgb,var(--accent-soft) 60%,transparent)}
+.nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav a.l{padding:8px 12px;border-radius:3px;font:500 15px/1 "Barlow",sans-serif;color:var(--muted);letter-spacing:.01em}
+.nav a.l:hover,.nav a.l.on{color:var(--ink)}
+.nav a.l.on{box-shadow:inset 0 -2px 0 var(--accent)}
+.search{display:flex;align-items:center;gap:8px;margin-left:8px;height:36px;padding:0 8px 0 11px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface);color:var(--muted);font:400 14px/1 "Barlow",sans-serif;cursor:pointer;min-width:170px}
+.search svg{width:15px;height:15px;flex:none}
+.search span{flex:1;text-align:left}
+kbd{font:500 11px/1 "JetBrains Mono",monospace;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:3px;padding:3px 5px;color:var(--muted);background:var(--bg)}
+.ib{display:grid;place-items:center;width:36px;height:36px;border-radius:3px;color:var(--muted);border:0;background:none;cursor:pointer}
+.ib:hover{color:var(--ink);background:var(--bg-2)}
+.ib svg{width:19px;height:19px}
+.theme .sun{display:none}
+:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme .sun{display:block}:root:not([data-theme="light"]) .theme .moon{display:none}}
+
+/* shared pieces */
+.eyebrow{display:flex;align-items:center;gap:12px;font:600 12.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--accent-ink)}
+.dimline{display:inline-block;width:54px;height:9px;flex:none;border-left:1.5px solid currentColor;border-right:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat;position:relative}
+.dimline::before,.dimline::after{content:"";position:absolute;top:50%;width:5px;height:5px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:translateY(-50%) rotate(45deg)}
+.dimline::before{left:1px}.dimline::after{right:1px;transform:translateY(-50%) rotate(-135deg)}
+.btn{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-radius:3px;font:600 16px/1 "Barlow",sans-serif;letter-spacing:.01em;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn:not(.pri):hover{background:var(--bg-2)}
+.panel{position:relative;background:var(--surface);border:1px solid var(--line-2);border-radius:3px;box-shadow:var(--shadow)}
+/* registration marks on the corners of instrument panels */
+.marks::before{content:"";position:absolute;inset:-6px;pointer-events:none;
+  background:
+    linear-gradient(var(--accent),var(--accent)) 0 0/12px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 0/1.5px 12px,
+    linear-gradient(var(--accent),var(--accent)) 100% 0/12px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 0/1.5px 12px,
+    linear-gradient(var(--accent),var(--accent)) 0 100%/12px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 100%/1.5px 12px,
+    linear-gradient(var(--accent),var(--accent)) 100% 100%/12px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 100%/1.5px 12px;background-repeat:no-repeat}
+.inst{display:inline-flex;align-items:center;height:46px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface);overflow:hidden;max-width:100%}
+.inst code{padding:0 14px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inst code b{color:var(--accent-ink);font-weight:500}
+.inst button{height:100%;border:0;border-left:1px solid var(--line-2);background:var(--bg-2);color:var(--muted);font:500 13px/1 "Barlow",sans-serif;padding:0 14px;cursor:pointer}
+.inst button:hover{color:var(--ink)}
+
+/* hero */
+.hero{border-bottom:1px solid var(--line);position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:76px;padding-bottom:76px}
+.hero h1{font-size:clamp(46px,6.4vw,82px);line-height:.98;font-weight:700;margin:22px 0 22px;letter-spacing:-.012em}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:.16em;border-left:2.5px solid currentColor;border-right:2.5px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 2.5px no-repeat}
+.lead{font-size:19.5px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 0 30px}
+.lead b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;list-style:none;margin:36px 0 0;padding:20px 0 0;border-top:1px dashed var(--line-2)}
+.facts li{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--muted)}
+.facts b{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--ink);letter-spacing:.01em}
+
+/* the bench */
+.bench{padding:0;overflow:visible}
+.bench-h{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font:600 12px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bench-h b{color:var(--ink);font-weight:600}
+.bench-h .st{margin-left:auto;display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-weight:500}
+.led{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.bad .led{background:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+.idle .led{background:var(--tick);box-shadow:0 0 0 3px var(--bg-2)}
+.bench-b{padding:18px 16px 16px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:8px}
+.row.t{grid-template-columns:auto minmax(0,1fr);align-items:center}
+.row.t span{font:600 12px/1 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 6px}
+.field{height:44px;border:1px solid var(--line-2);border-radius:3px;background:var(--bg);color:var(--ink);font:500 15px/1 "JetBrains Mono",monospace;padding:0 12px;width:100%;min-width:0}
+select.field{font:500 15px/1 "Barlow",sans-serif;cursor:pointer;padding-right:8px}
+.field:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+.ops button{height:38px;border:0;border-left:1px solid var(--line-2);background:var(--bg);color:var(--muted);font:600 18px/1 "JetBrains Mono",monospace;cursor:pointer}
+.ops button:first-child{border-left:0}
+.ops button:hover{color:var(--ink);background:var(--bg-2)}
+.ops button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ops button small{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.04em;margin-left:4px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13.5px/1 "JetBrains Mono",monospace;color:var(--muted);padding:2px 0}
+.eq .d{border:1px dashed var(--line-2);border-radius:2px;padding:5px 7px;color:var(--ink);background:var(--bg)}
+.eq .r{border-style:solid;border-color:var(--accent);color:var(--accent-ink)}
+.eq .x{border-style:solid;border-color:var(--err);color:var(--err)}
+.out{color-scheme:dark;border-radius:3px;background:var(--code-bg);color:var(--code-ink);padding:14px 15px;font:400 13.5px/1.6 "JetBrains Mono",monospace;min-height:152px}
+.out .line{color:var(--code-ink);white-space:pre-wrap;word-break:break-word;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed var(--code-line)}
+.out dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+.out dt{color:var(--code-muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+.out dd{margin:0;word-break:break-word}
+.out .big{font:600 22px/1.2 "JetBrains Mono",monospace;color:#fff}
+:root[data-theme="light"] .out .big{color:#fff}
+.out .ty{color:#7dd3fc}
+.out .fx{color:#fdba74}
+.errs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.errs li{white-space:pre-wrap;word-break:break-word}
+.errs .cs{color:var(--code-muted)}
+.errs .mu{color:#ff9b9b}
+.errs .mu b,.errs .cs b{font-weight:600}
+.errs .mu b{color:#ff6b6b}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets span{font:600 11.5px/1 "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.chip{border:1px solid var(--line-2);background:var(--bg);color:var(--ink);border-radius:2px;padding:6px 9px;font:500 13.5px/1 "Barlow",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.chip.e::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--err);margin-right:6px;vertical-align:1px}
+.chip.o::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.bench-f{font-size:13px;color:var(--muted);padding:0 16px 14px}
+.flash{animation:fl .35s ease-out}
+@keyframes fl{from{opacity:.35}to{opacity:1}}
+
+/* sections */
+.s{padding:96px 0;border-bottom:1px solid var(--line)}
+.s.alt{background:var(--bg-2)}
+.s h2{font-size:clamp(36px,4.4vw,54px);line-height:1.02;font-weight:700;margin:16px 0 16px;max-width:17em}
+.s .sub{font-size:18.5px;color:var(--muted);max-width:40em;margin:0 0 44px}
+.s .sub code,.doc p code,.doc li code,.doc td code{font-size:.86em;background:var(--bg-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--ink)}
+.s.alt .sub code{background:var(--surface)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+
+/* code blocks */
+.code{background:var(--code-bg);border-radius:3px;overflow:hidden;border:1px solid var(--code-line);margin:0 0 22px}
+.code-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid var(--code-line);font:600 11.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--code-muted)}
+.cp{border:1px solid var(--code-line);background:transparent;color:var(--code-muted);font:500 12px/1 "Barlow",sans-serif;border-radius:2px;padding:5px 9px;cursor:pointer}
+.cp:hover{color:var(--code-ink)}
+.code pre{color-scheme:dark;scrollbar-color:var(--code-line) transparent;margin:0;padding:15px 16px;overflow-x:auto;font-size:13.8px;line-height:1.7;color:var(--code-ink)}
+.t-k{color:#ff9d74}.t-t{color:#7dd3fc}.t-f{color:#c4b5fd}.t-p{color:#a5e7c9}.t-s{color:#fcd38d}.t-n{color:#fdba74}.t-c{color:#7b889c;font-style:italic}.t-o{color:#94a3b8}.t-a{color:#f0abfc}
+.t-err{color:#ff6b6b;font-weight:600}.t-cs{color:#7b889c}.t-mu{color:#ffb4a8}
+
+/* generated operators ledger */
+.ledger{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line-2);border-radius:3px;background:var(--surface);overflow:hidden}
+.ledger-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:600 12px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ledger-h b{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--accent-ink);letter-spacing:0;text-transform:none}
+.ledger ol{list-style:none;margin:0;padding:6px 0}
+.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 16px;font:400 13.5px/1.4 "JetBrains Mono",monospace;border-bottom:1px dashed var(--line)}
+.ledger li:last-child{border-bottom:0}
+.ledger li .o{color:var(--accent-ink);font-weight:600}
+.ledger li .res{color:var(--ink);font-weight:600}
+.ledger li .dm{color:var(--muted);font-size:12px}
+
+/* conversion gauges */
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gauge{padding:18px 18px 16px}
+.gauge h3{font-size:30px;font-weight:700;margin:0 0 4px;line-height:1}
+.gauge .k{font:600 11.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.gauge code.g{display:block;font-size:13.5px;line-height:1.55;background:var(--code-bg);color:var(--code-ink);border-radius:3px;padding:9px 11px;white-space:pre-wrap;word-break:break-word}
+.gauge svg{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible}
+.gauge p{font-size:15px;color:var(--muted);margin:10px 0 0}
+.sc text{font:500 10.5px "JetBrains Mono",monospace;fill:var(--muted)}
+.sc .u{font-weight:600;fill:var(--ink)}
+.sc .ax{stroke:var(--ink);stroke-width:1.2}
+.sc .tk{stroke:var(--tick);stroke-width:1}
+.sc .tk.M{stroke:var(--ink)}
+.sc .mk{stroke:var(--accent);stroke-width:1.6}
+.sc .mt{fill:var(--accent-ink);font-weight:600}
+.sc .ev{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3}
+.sc .evl{font:600 11px "Barlow",sans-serif;fill:var(--accent-ink)}
+.sc .row{font:600 12px "JetBrains Mono",monospace;fill:var(--ink)}
+
+/* temperatures */
+.thermo{padding:20px 20px 14px;overflow-x:auto}
+.thermo svg{display:block;min-width:600px;width:100%;height:auto}
+.rules{width:100%;border-collapse:collapse;margin:22px 0 0;font-size:16px}
+.rules td{padding:10px 0;border-bottom:1px dashed var(--line-2);vertical-align:top}
+.rules td:first-child{font:500 14px/1.6 "JetBrains Mono",monospace;padding-right:16px;white-space:nowrap}
+.rules .no{color:var(--err);font-weight:600}
+.rules .yes{color:var(--ok);font-weight:600}
+
+/* terminal */
+.term .code pre{font-size:13.2px;white-space:pre-wrap;word-break:break-word}
+.squig{text-decoration:underline wavy #ff6b6b;text-underline-offset:4px;text-decoration-thickness:1.2px}
+
+/* benchmark bars */
+.bars{display:grid;gap:22px;padding:22px 22px 18px}
+.bar-g h3{font-size:21px;font-weight:600;margin:0 0 8px;display:flex;justify-content:space-between;gap:12px}
+.bar-g h3 span{font:500 13px/1.6 "JetBrains Mono",monospace;color:var(--muted)}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 78px;gap:10px;align-items:center;font:500 13px/1 "JetBrains Mono",monospace;margin:5px 0}
+.bar i{display:block;height:14px;border-radius:2px;background:var(--line-2)}
+.bar.q i{background:var(--accent)}
+.bar b{font-weight:500;color:var(--muted);text-align:right}
+.bar.q b{color:var(--ink);font-weight:600}
+.bar span{color:var(--muted)}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);padding:0 22px 18px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--line-2);vertical-align:-1px;margin-right:6px}
+.legend .q i{background:var(--accent)}
+
+/* closing */
+.end{text-align:center;padding:110px 0}
+.end h2{margin-left:auto;margin-right:auto}
+.end h2{margin:18px auto 14px}
+.end .sub{margin:0 auto 30px}
+.end .cta{justify-content:center}
+
+/* guide */
+.guide{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;padding-top:48px;padding-bottom:96px}
+.rail{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}
+.rail-t{font:600 12px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:6px 0 14px}
+.rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line-2)}
+.rail a{display:flex;gap:12px;align-items:baseline;padding:7px 12px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);font-size:15.5px;line-height:1.3}
+.rail a i{font:500 11.5px/1 "JetBrains Mono",monospace;font-style:normal;color:var(--tick);min-width:18px}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);border-left-color:var(--accent);font-weight:600}
+.rail a.on i{color:var(--accent-ink)}
+.rail-m{display:none}
+.doc{max-width:780px;min-width:0}
+.crumb{font:600 12.5px/1 "JetBrains Mono",monospace;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:12px}
+.doc h1{font-size:clamp(40px,5vw,58px);line-height:1;font-weight:700;margin:16px 0 24px}
+.doc h2{font-size:30px;font-weight:700;margin:46px 0 14px;line-height:1.1;position:relative;padding-top:14px;border-top:1px solid var(--line)}
+.doc h2 .anc{position:absolute;left:-26px;top:17px;color:var(--tick);font-size:22px;opacity:0}
+.doc h2:hover .anc{opacity:1}
+.doc h3{font-size:22px;font-weight:600;margin:30px 0 10px}
+.doc p,.doc li{font-size:17px}
+.doc p{margin:0 0 18px}
+.doc ul,.doc ol{margin:0 0 20px;padding-left:22px}
+.doc li{margin:6px 0}
+.doc li::marker{color:var(--accent)}
+.doc strong{font-weight:600}
+.ln{color:var(--accent-ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px}
+.ln:hover{text-decoration-color:var(--accent)}
+.tw{overflow-x:auto;margin:0 0 24px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font:600 12px/1.2 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line-2);background:var(--bg-2)}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.doc td code{white-space:nowrap}
+.note{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:3px;background:var(--surface);margin:0 0 22px;font-size:16px}
+.note svg{width:19px;height:19px;flex:none;color:var(--accent);margin-top:3px}
+.note code{font-size:.86em}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:54px}
+.steps a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+.steps a:hover{border-color:var(--accent)}
+.steps small{font:600 11.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.steps b{font:600 21px/1.2 "Barlow Condensed",sans-serif}
+.steps .nx{grid-column:2;text-align:right}
+.doc .overview{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px}
+.overview a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:16px 18px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+.overview a:hover{border-color:var(--accent)}
+.overview i{grid-row:span 2;font:600 13px/1.8 "JetBrains Mono",monospace;font-style:normal;color:var(--accent-ink)}
+.overview b{font:600 22px/1.2 "Barlow Condensed",sans-serif}
+.overview span{color:var(--muted);font-size:15.5px;line-height:1.5}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding:56px 0 0;background:var(--bg-2)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:40px}
+.fam{display:flex;gap:16px;align-items:flex-start}
+.fam svg{width:64px;height:auto;flex:none;margin-top:4px}
+.fam b{font:700 20px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.fam p{margin:6px 0 0;color:var(--muted);font-size:15.5px;max-width:30em}
+.fam a,.foot ul a:hover{color:var(--accent-ink)}
+.foot h4{font:600 12px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:6px 0 14px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15.5px}
+.legal{margin-top:46px;border-top:1px solid var(--line);padding:18px 0;font-size:14px;color:var(--muted)}
+.legal a{color:var(--ink)}
+
+/* search */
+.dlg{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(6,10,18,.55);backdrop-filter:blur(3px)}
+.dlg.open{display:flex}
+.pal{width:100%;max-width:620px;background:var(--surface);border:1px solid var(--line-2);border-radius:4px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);overflow:hidden}
+.pal-i{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.pal-i svg{width:18px;height:18px;color:var(--muted);flex:none}
+.pal-i input{flex:1;height:54px;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px/1 "Barlow",sans-serif;min-width:0}
+#res{list-style:none;margin:0;padding:6px;max-height:52vh;overflow:auto}
+#res a{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:3px}
+#res a b{font-weight:500}
+#res a span{color:var(--muted);font-size:14px;white-space:nowrap}
+#res a.sel,#res a:hover{background:var(--accent-soft)}
+#res .empty{padding:18px 12px;color:var(--muted)}
+
+@media (max-width:1020px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px;padding-top:56px;padding-bottom:60px}
+  .two{grid-template-columns:1fr}
+  .gauges{grid-template-columns:1fr}
+  .guide{grid-template-columns:1fr;gap:0;padding-top:24px}
+  .rail{display:none}
+  .rail-m{display:block;margin:0 0 26px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+  .rail-m summary{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;font-weight:600;list-style:none}
+  .rail-m summary::-webkit-details-marker{display:none}
+  .rail-m small{font:500 12px/1 "JetBrains Mono",monospace;color:var(--muted)}
+  .rail-m nav{display:grid;padding:4px 6px 8px;border-top:1px solid var(--line)}
+  .rail-m nav a{padding:8px 10px;display:flex;gap:12px;color:var(--muted)}
+  .rail-m nav a i{font:500 12px/1.6 "JetBrains Mono",monospace;font-style:normal;color:var(--tick)}
+  .rail-m nav a.on{color:var(--ink);font-weight:600}
+  .foot .wrap{grid-template-columns:1fr 1fr}
+  .fam{grid-column:1/-1}
+}
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  .hide-s{display:none!important}
+  .search{min-width:0;padding:0 10px}
+  .search span,.search kbd{display:none}
+  .s{padding:70px 0}
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .facts{gap:20px}
+  .steps{grid-template-columns:1fr}
+  .steps .nx{grid-column:1}
+  .doc h2 .anc{display:none}
+  .inst code{font-size:12.5px;padding:0 10px}
+  .out .big{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="mg1" gradientUnits="userSpaceOnUse" x1="1928" y1="977" x2="2770" y2="613"><stop offset="0" stop-color="#000" stop-opacity=".41"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="mg2" gradientUnits="userSpaceOnUse" x1="2634" y1="1423" x2="1792" y2="1787"><stop offset="0" stop-color="#000" stop-opacity=".41"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<symbol id="moonad-mark" viewBox="0 0 4167 2401">
+<path d="M1122 0 1121 3 1065 7 989 18 886 41 783 74 686 115 629 144 572 177 517 213 473 245 385 319 335 368 300 406 259 455 225 500 162 597 136 644 108 701 65 808 35 909 20 978 11 1033 3 1121 0 1122 0 1278 3 1279 8 1344 18 1412 39 1507 71 1609 93 1665 116 1716 142 1767 176 1826 240 1920 284 1975 326 2022 410 2103 495 2171 555 2212 601 2240 695 2289 800 2332 865 2353 922 2368 979 2380 1042 2390 1126 2397 1127 2400 1280 2400 1281 2397 1340 2393 1417 2382 1485 2368 1542 2353 1593 2337 1655 2314 1719 2286 1780 2255 1832 2225 1886 2190 1937 2153 1998 2103 2031 2073 2094 2009 2138 1958 2181 1902 2175 1904 2174 1900 2104 1972 2027 2037 1959 2085 1881 2131 1797 2171 1708 2204 1620 2228 1524 2245 1424 2253 1335 2252 1231 2241 1150 2225 1044 2194 965 2163 883 2123 804 2076 727 2021 652 1957 586 1890 530 1823 474 1743 426 1659 394 1590 359 1493 339 1416 328 1357 322 1310 317 1238 319 1132 325 1072 333 1021 351 941 377 858 411 775 440 717 470 665 500 619 539 566 595 500 643 451 687 411 731 375 786 335 851 294 900 267 963 237 1017 215 1095 189 1161 172 1229 159 1291 151 1350 147 1434 147 1493 151 1549 158 1618 171 1687 189 1742 207 1836 246 1907 283 1961 316 2010 350 2061 390 2123 446 2175 501 2176 497 2180 497 2183 501 2139 443 2083 379 2028 324 1976 278 1920 234 1847 184 1788 149 1722 115 1641 80 1567 54 1519 40 1431 20 1344 7 1287 3 1286 0Z" fill="var(--gold)"/>
+<path d="M410 1030 401 1096 397 1148 397 1252 407 1351 427 1449 457 1545 494 1632 521 1684 549 1731 577 1773 613 1821 665 1881 710 1926 759 1969 804 2004 849 2035 933 2084 1025 2126 1127 2160 1210 2179 1261 2187 1322 2193 1419 2195 1474 2192 1549 2183 1616 2170 1696 2148 1760 2125 1811 2103 1879 2068 1935 2034 1997 1990 2048 1948 2098 1901 2157 1836 2201 1779 2242 1717 2279 1651 2285 1653 2326 1727 2384 1810 2439 1875 2496 1932 2561 1987 2630 2036 2703 2079 2785 2118 2869 2149 2946 2170 3033 2186 3118 2194 3224 2194 3308 2186 3391 2171 3469 2150 3529 2129 3607 2095 3674 2059 3741 2016 3798 1973 3855 1923 3907 1870 3952 1817 3989 1767 4034 1696 4073 1621 4096 1568 4118 1507 4140 1428 4156 1343 4163 1267 4166 1266 4166 1134 4163 1133 4157 1064 4141 976 4127 922 4110 869 4076 785 4029 695 3978 617 3919 543 3848 470 3777 410 3701 357 3614 308 3525 269 3433 239 3384 227 3325 216 3232 206 3129 205 3095 207 3023 215 2944 230 2874 249 2811 271 2752 296 2668 340 2611 376 2559 414 2502 462 2446 517 2397 573 2359 623 2322 679 2283 749 2278 748 2231 665 2179 591 2126 528 2077 478 2004 415 1931 363 1854 318 1785 285 1691 250 1618 230 1539 215 1452 206 1350 205 1292 209 1213 220 1118 242 1053 263 986 290 919 323 856 360 798 400 750 438 699 484 649 536 604 590 557 656 523 712 490 776 461 844 444 892 422 971ZM3160 559 3222 561 3278 568 3341 582 3404 603 3475 636 3514 659 3561 692 3609 733 3656 782 3690 825 3724 877 3755 937 3775 987 3796 1060 3806 1117 3811 1177 3810 1242 3804 1297 3790 1364 3772 1421 3753 1467 3719 1531 3689 1576 3645 1630 3600 1675 3563 1706 3507 1745 3449 1777 3398 1799 3336 1819 3270 1833 3201 1840 3145 1840 3105 1836 3055 1826 2999 1808 2966 1794 2905 1761 2859 1730 2808 1689 2765 1649 2717 1598 2670 1541 2624 1478 2578 1407 2541 1343 2496 1255 2473 1203 2473 1196 2485 1164 2522 1080 2559 1008 2604 932 2639 880 2684 821 2726 773 2770 729 2819 687 2874 648 2917 623 2961 602 3019 581 3058 571 3105 563ZM1356 560 1427 560 1473 565 1530 577 1580 593 1616 608 1683 644 1723 671 1771 709 1809 744 1859 797 1903 851 1951 919 1981 967 2020 1037 2062 1125 2090 1195 2090 1203 2079 1229 2035 1319 2000 1382 1956 1453 1918 1508 1875 1564 1830 1616 1787 1660 1746 1697 1696 1736 1645 1769 1595 1795 1559 1810 1512 1825 1465 1835 1419 1840 1362 1840 1300 1834 1231 1820 1168 1800 1127 1783 1061 1748 1008 1712 960 1672 912 1623 875 1577 836 1517 814 1475 792 1423 773 1363 759 1295 753 1237 752 1187 757 1119 768 1057 789 985 812 929 837 881 874 824 918 770 963 725 1017 681 1074 644 1122 619 1178 596 1226 581 1298 566Z" fill="var(--ring)" fill-rule="evenodd"/>
+<path d="M2706 319 2637 359 2572 404 2502 462 2446 517 2397 573 2359 623 2327 671 2282 751 2282 756 2326 844 2383 974 2434 1101 2470 1199 2473 1196 2508 1110 2545 1034 2589 956 2639 880 2683 822 2730 768 2780 719 2844 667 2705 325Z" fill="url(#mg1)" fill-rule="evenodd"/>
+<path d="M2092 1201 2089 1204 2068 1253 2012 1361 1967 1436 1918 1508 1875 1564 1815 1632 1771 1675 1715 1723 1858 2078 1913 2048 1977 2005 2040 1955 2098 1901 2145 1850 2197 1784 2244 1713 2280 1648 2280 1644 2225 1532 2179 1426 2128 1299Z" fill="url(#mg2)" fill-rule="evenodd"/>
+</symbol>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="1417" y1="275" x2="1577" y2="208"><stop offset="0" style="stop-color:var(--shade);stop-opacity:0.26"/><stop offset="1" style="stop-color:var(--shade);stop-opacity:0"/></linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="1469" y1="483" x2="1276" y2="564"><stop offset="0" style="stop-color:var(--shade);stop-opacity:0.31"/><stop offset="1" style="stop-color:var(--shade);stop-opacity:0"/></linearGradient>
+<symbol id="moonad-logo" viewBox="0 0 4140 775">
+<path d="M3095.3 111.5L2814.7 661.5Q2792 706 2842 705.6L2870 705.4Q2920 705 2943 660.6L3095.5 365.9Q3118.5 321.5 3141.4 366L3293.1 660.5Q3316 705 3366 705.4L3394 705.6Q3444 706 3421.3 661.5L3140.7 111.5Q3118 67 3095.3 111.5ZM3500 116L3500 655Q3500 705 3550 705L3831 705L3877 700L3926 687L3981 661L4023 631L4061 594L4090 555L4118 499L4128 468L4135 434L4138 407L4138 363L4131 315L4125 292L4112 257L4098 229L4081 202L4058 173L4032 147L3991 116L3948 93L3910 79L3870 70L3825 66L3550 66Q3500 66 3500 116ZM3662 180.8L3835 180L3874 187L3904 198L3934 215L3959 235L3985 264L4004 295L4018 332L4025 374L4023 417L4015 450L3996 491L3970 525L3946 547L3912 569L3892 578L3854 589L3832 592L3663 592Q3613 592 3612.9 542L3612.1 231Q3612 181 3662 180.8ZM2685 66L2672 66Q2622 66 2621.6 116L2619.4 420Q2619 470 2579.4 439.5L2135.6 98.5Q2096 68 2096 118L2096 656Q2096 706 2146 706L2160 706Q2210 706 2210.4 656L2212.6 354Q2213 304 2252.7 334.5L2695.3 674.5Q2735 705 2735 655L2735 116Q2735 66 2685 66ZM825 326 820 366 820 408 827 457 839 498 849 522 868 557 890 588 933 632 955 649 987 669 1021 685 1050 695 1079 702 1118 707 1163 707 1211 700 1257 686 1299 666 1339 639 1372 609 1401 574 1425 535 1431 537 1441 556 1467 592 1502 628 1542 658 1590 683 1643 700 1691 707 1748 706 1804 695 1838 683 1881 661 1920 633 1960 593 1988 554 2010 511 2026 462 2034 410 2033 353 2021 293 2011 265 1994 230 1975 200 1956 176 1935 154 1913 135 1864 103 1834 89 1802 78 1766 70 1741 67 1687 67 1646 73 1607 84 1558 106 1516 134 1478 169 1452 201 1429 239 1424 238 1412 216 1389 184 1357 150 1311 115 1272 94 1221 76 1167 67 1113 67 1056 77 1013 92 981 108 941 135 910 163 882 196 859 232 837 281ZM1702 180 1745 182 1784 192 1818 208 1851 232 1884 269 1904 305 1916 342 1921 381 1918 422 1906 464 1889 497 1865 528 1833 556 1798 576 1759 589 1720 594 1690 592 1660 584 1631 570 1597 545 1567 515 1541 482 1512 436 1489 389 1489 384 1502 353 1531 300 1558 263 1591 229 1619 208 1641 196 1668 186ZM1128 180 1169 182 1202 191 1229 204 1259 225 1288 253 1317 290 1339 326 1365 383 1365 390 1357 408 1325 465 1296 505 1261 542 1225 569 1202 581 1175 590 1146 594 1100 590 1066 580 1032 563 1004 542 973 508 952 472 940 438 934 401 935 362 941 332 948 311 960 286 983 253 1007 229 1040 206 1083 188ZM0 116L0 655Q0 705 50 705L63 705Q113 705 113.6 655L116.9 351Q117.5 301 157.2 331.4L279.3 424.6Q319 455 358.8 424.8L483.2 330.2Q523 300 523.4 350L525.6 655Q526 705 576 705L589 705Q639 705 639 655L639 116Q639 66 599.2 96.3L359.3 278.7Q319.5 309 279.7 278.7L39.8 96.3Q0 66 0 116Z" fill="var(--word)" fill-rule="evenodd"/>
+<path d="M1036 0 1035 3 990 10 952 21 924 32 888 50 855 71 828 92 791 128 775 147 738 203 720 241 708 275 699 311 693 354 692 405 694 430 700 468 708 499 721 535 735 565 753 596 776 628 795 650 832 685 857 704 894 727 927 743 965 757 1011 768 1038 771 1039 774 1120 774 1121 771 1168 764 1215 750 1246 737 1278 720 1307 701 1336 678 1372 642 1394 614 1392 613 1367 639 1348 655 1301 686 1272 700 1236 713 1185 724 1144 727 1116 726 1063 718 1008 700 956 673 907 636 879 608 860 585 834 545 818 512 806 478 795 423 794 365 801 317 807 294 821 256 843 214 867 180 899 145 928 120 970 92 1002 76 1043 61 1087 51 1126 47 1170 48 1215 55 1258 68 1298 86 1335 109 1364 132 1395 161 1366 125 1328 89 1285 58 1238 33 1189 15 1156 7 1125 3 1124 0Z" fill="var(--gold)"/>
+<path d="M1545 114 1511 138 1478 169 1452 201 1427 242 1456 304 1488 387 1502 353 1531 300 1558 263 1590 229 1545 119Z" fill="url(#lg1)" fill-rule="evenodd"/>
+<path d="M1366 387 1343 435 1317 477 1291 511 1263 540 1311 658 1344 635 1372 609 1406 567 1427 531 1397 467Z" fill="url(#lg2)" fill-rule="evenodd"/>
+</symbol>
+</defs>
+</svg>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Moonad.Units home"><svg viewBox="0 0 4140 775" aria-hidden="true"><use href="#moonad-logo"/></svg><span class="tag">[Units]</span></a>
+    <nav class="nav" aria-label="Main">
+      <a class="l" href="#/guide" data-nav="guide">Guide</a>
+      <a class="l hide-s" href="#/bench" data-nav="bench">Bench</a>
+      <a class="l hide-s" href="#/guide/cheatsheet" data-nav="cheatsheet">Cheat sheet</a>
+      <button class="search" id="open-search" type="button" aria-label="Search the docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <a class="ib hide-s" href="https://www.nuget.org/packages/Moonad.Units" rel="noopener" aria-label="Moonad.Units on NuGet" title="NuGet"><svg viewBox="0 0 27 26" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M0 3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0z"/><path d="M10.2 3.1H20.9a6 6 0 0 1 6 6V19.9a6 6 0 0 1-6 6H10.2a6 6 0 0 1-6-6V9.1a6 6 0 0 1 6-6zM7.2 10a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0zM13.9 18.75a5 5 0 1 0 10 0a5 5 0 1 0-10 0z"/></svg></a>
+      <a class="ib hide-s" href="https://github.com/moonad-dotnet/moonad.units" rel="noopener" aria-label="Moonad.Units on GitHub" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <button class="ib theme" id="theme" type="button" aria-label="Toggle light and dark theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fam">
+      <svg viewBox="0 0 4167 2401" role="img" aria-label="Moonad monogram"><use href="#moonad-mark"/></svg>
+      <div><b>Part of the Moonad family</b><p>Moonad.Units brings F#’s units of measure to C#. Its siblings bring the F# monads, with <a href="https://moonad.net" rel="noopener">Moonad</a>, and the pipe-forward operator, with <a href="https://next.moonad.net" rel="noopener">Moonad.Next</a>.</p></div>
+    </div>
+    <div><h4>Docs</h4><ul><li><a href="#/guide/why">Why units</a></li><li><a href="#/guide/install">Install</a></li><li><a href="#/bench">Bench</a></li><li><a href="#/guide/cheatsheet">Cheat sheet</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/moonad-dotnet/moonad.units" rel="noopener">GitHub</a></li><li><a href="https://www.nuget.org/packages/Moonad.Units" rel="noopener">NuGet</a></li><li><a href="https://github.com/moonad-dotnet/moonad.units/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li><li><a href="https://ko-fi.com/moonad_dotnet" rel="noopener">Support on Ko-fi</a></li></ul></div>
+  </div>
+  <div class="legal"><div class="wrap">MIT licensed. Made by <a href="https://wsantos.dev" rel="noopener">William Santos</a>.</div></div>
+</footer>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="Search the docs">
+  <div class="pal">
+    <div class="pal-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search units, conversions, temperatures…" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="res"><kbd>Esc</kbd></div>
+    <ul id="res" role="listbox"></ul>
+  </div>
+</div>
+
+<script type="text/plain" id="d:why">
+# Why units
+
+A `double` doesn't know what it measures. Meters and feet, seconds and milliseconds, newtons and pound-force: they all add up without a complaint, and the mistake shows up at run time, if it shows up at all. In 1999, the Mars Climate Orbiter was lost because one piece of software produced impulse in pound-force seconds while the next one expected newton-seconds.
+
+F# solved this with **units of measure**: the unit is part of the type, so `float<m>` and `float<s>` can't be mixed, and the compiler works out that dividing one by the other gives `float<m/s>`. The units are erased after compilation, so they cost nothing at run time.
+
+## The same idea in C#
+
+Moonad.Units brings units of measure to C#. A quantity is a `Quantity<T, TUnit>`: a number of any numeric type tagged with a unit, created with a property named after the unit.
+
+```c#
+using Moonad.Units;
+using Moonad.Units.SI;
+
+var distance = 100.0.Meters;            // Quantity<double, Meter>
+var time = 9.58.Seconds;                // Quantity<double, Second>
+var speed = distance / time;            // Quantity<double, MeterPerSecond>
+
+var oops = distance + time;             // error CS0019
+```
+
+Meters can't be added to seconds, and `distance / time` isn't just any number: it's a speed, in meters per second, because a source generator works out the operators between units by **dimensional analysis**, like F# does.
+
+## What you get
+
+- **Checked operations**: `+`, `-` and comparisons only between quantities of the same unit; `*` and `/` between related units, with the unit of the result.
+- **Exact conversions**: `1.5.Kilometers.ToMeters()`, with factors kept as exact fractions.
+- **Temperatures done right**: degrees Celsius and Fahrenheit are points on a scale, so `20 °C + 20 °C` doesn't compile.
+- **The SI units, ready to use**, and your own units in one line each.
+- **Errors in terms of units**: an analyzer explains each compiler error, such as `Can't add 'Second' (s) to 'Meter' (m): they have different dimensions`.
+- **Zero cost**: a `Quantity<double, Meter>` is a `double` at run time, with the same speed and no allocations.
+
+Like in F#, units are never converted implicitly: converting is always written in the code.
+</script>
+<script type="text/plain" id="d:install">
+# Install
+
+Moonad.Units is a single [NuGet](https://www.nuget.org/packages/Moonad.Units) package, with the library, the source generator and the analyzer. Add it to a project with:
+
+```shell
+dotnet add package Moonad.Units
+```
+
+or
+
+```shell
+PM> Install-Package Moonad.Units
+```
+
+There is nothing else to set up.
+
+## Requirements
+
+Moonad.Units requires **.NET 10 and C# 14**, which is the default language version for `net10.0` projects. The operators between units are generated as C# 14 extension operators, so a project using an older language version gets the error `MU0000`.
+
+## Namespaces
+
+| Namespace | Contains |
+|---|---|
+| `Moonad.Units` | `Quantity<T, TUnit>`, `QuantityPoint<T, TUnit>`, `[Unit]` and `IUnit` |
+| `Moonad.Units.SI` | The SI units, such as `Meter`, `Newton` and `DegreeCelsius` |
+| `Moonad.Units.Imperial` | `DegreeFahrenheit` and `DegreeRankine` |
+
+The properties that create quantities, such as `.Meters`, and the operators between units live in the namespace of each unit, so import the namespaces of the units you use.
+
+## A first program
+
+```c#
+using Moonad.Units;
+using Moonad.Units.SI;
+
+var force = 80.0.Kilograms * 9.8.MetersPerSecondSquared;   // Quantity<double, Newton>
+var work = force * 1.5.Meters;                             // Quantity<double, Joule>
+var power = work / 1.0.Seconds;                            // Quantity<double, Watt>
+
+Console.WriteLine(force);   // 784 N
+Console.WriteLine(power);   // 1176 W
+```
+</script>
+<script type="text/plain" id="d:quantities">
+# Quantities
+
+A quantity is a number tagged with a unit: `Quantity<T, TUnit>`, where `T` is any numeric type (`INumber<T>`) and `TUnit` is a unit. It's a `readonly struct` holding only the number, so the unit exists only for the compiler.
+
+## Creating quantities
+
+Every unit gets a property on numbers, named after its plural:
+
+```c#
+var distance = 100.0.Meters;    // Quantity<double, Meter>
+var time = 9.58.Seconds;        // Quantity<double, Second>
+var count = 3.Meters;           // Quantity<int, Meter>
+var mass = 2.5m.Kilograms;      // Quantity<decimal, Kilogram>
+```
+
+The constructor works too, but the properties are shorter: `new Quantity<double, Meter>(100)`.
+
+## Operations on the same unit
+
+Quantities of the same unit can be added, subtracted, negated and compared, and multiplied or divided by plain numbers. Dividing two quantities of the same unit gives a plain number, their ratio:
+
+```c#
+var total = distance + 50.0.Meters;      // 150 m
+var twice = distance * 2.0;              // 200 m
+var half = distance / 2.0;               // 50 m
+double ratio = distance / 50.0.Meters;   // 2
+bool longer = distance > 50.0.Meters;    // true
+distance += 10.0.Meters;                 // 110 m
+```
+
+## Operations between units
+
+`*` and `/` between different units give a quantity of the unit of the result, when one is declared. The operators are found by dimensional analysis of the unit definitions:
+
+```c#
+var speed = distance / time;                               // Quantity<double, MeterPerSecond>
+var back = speed * time;                                   // Quantity<double, Meter>
+var force = 2.0.Kilograms * 9.8.MetersPerSecondSquared;    // Quantity<double, Newton>
+double cycles = 50.0.Hertz * 2.0.Seconds;                  // the units cancel out: a number
+```
+
+Everything else doesn't compile: adding meters to seconds, comparing meters with feet, or assigning a speed to a distance. See [the analyzer](#/guide/analyzer) for the messages.
+
+## Leaving the unit
+
+`Value` is the number without its unit, and `ToString()` adds the symbol of the unit:
+
+```c#
+double meters = distance.Value;                 // 110
+Console.WriteLine(speed);                       // 10.438413361169102 m/s
+Console.WriteLine(speed.ToString("F2", CultureInfo.InvariantCulture));   // 10.44 m/s
+```
+
+`Quantity<T, TUnit>.Zero` is a zero quantity and `Quantity<T, TUnit>.Symbol` is the symbol of the unit.
+
+## Number types
+
+Both sides of an operation must use the same numeric type: a `Quantity<int, Meter>` can't be added to a `Quantity<double, Meter>`. Convert the number with `Value` when you need to.
+
+> Equality follows the numeric type: `Equals` considers NaN equal to itself, as hash collections require, while `==` doesn't, like `double`.
+</script>
+<script type="text/plain" id="d:units">
+# Declaring units
+
+Units are `partial` structs marked with `[Unit]`, with their symbol. A source generator does the rest: the `IUnit` implementation, the property that creates quantities, the operators between units and the conversions.
+
+## Base units
+
+A unit without a definition is a base unit, a dimension of its own:
+
+```c#
+using Moonad.Units;
+
+[Unit("m")] public partial struct Meter;
+[Unit("s")] public partial struct Second;
+[Unit("kg")] public partial struct Kilogram;
+```
+
+## Derived units
+
+`Of` defines a unit from others, with `*`, `/`, `^` and parentheses:
+
+```c#
+[Unit("m/s", Of = "Meter / Second")] public partial struct MeterPerSecond;
+[Unit("m/s²", Of = "Meter / Second ^ 2")] public partial struct MeterPerSecondSquared;
+[Unit("N", Of = "Kilogram * Meter / Second ^ 2")] public partial struct Newton;
+[Unit("J", Of = "Newton * Meter")] public partial struct Joule;
+[Unit("Hz", Of = "1 / Second")] public partial struct Hertz;
+```
+
+Exponents are integers, negative ones included (`Second ^ -1`), and operators are left-associative, so `A / B * C` is `(A / B) * C`.
+
+## Scaled units
+
+Positive numbers in `Of` scale a unit, such as `1000`, `0.3048` or `1e-3`:
+
+```c#
+[Unit("km", Of = "1000 * Meter")] public partial struct Kilometer;
+[Unit("h", Of = "3600 * Second")] public partial struct Hour;
+[Unit("km/h", Of = "Kilometer / Hour")] public partial struct KilometerPerHour;
+[Unit("ft", Of = "0.3048 * Meter")] public partial struct Foot;
+[Unit("in", Of = "Foot / 12")] public partial struct Inch;
+```
+
+Scales follow the definitions, so `KilometerPerHour` knows it's 5/18 of a meter per second. Units of the same dimension get [conversions](#/guide/conversions) to each other.
+
+## How operators are found
+
+Every unit has a dimension: the exponents of its base units, and a scale. For each pair of units, the generator multiplies and divides their dimensions, and when the result matches **exactly one** declared unit, with the same scale, it generates the operator:
+
+| Expression | Dimension | Result |
+|---|---|---|
+| `Meter / Second` | m·s⁻¹ | `MeterPerSecond` |
+| `MeterPerSecond * Second` | m | `Meter` |
+| `Kilogram * MeterPerSecondSquared` | kg·m·s⁻² | `Newton` |
+| `Kilometer / Hour` | 5/18 m·s⁻¹ | `KilometerPerHour` |
+| `Hertz * Second` | 1 | a plain number |
+| `Meter / Hour` | 1/3600 m·s⁻¹ | none, unless declared |
+
+When the units cancel out, the result is a plain number, but only if the scales cancel out too: `Kilometer / Meter` doesn't compile, since it would silently be 1000 times off.
+
+## Equivalent units
+
+Two units with the same dimension and scale, such as `Hertz` and `Becquerel` (both `1 / Second`), are kept apart: declaring them apart means they shouldn't mix. The generator warns with `MU0003`, doesn't generate operators whose result would be ambiguous between them, and doesn't convert between them.
+
+## Options
+
+- `Plural` names the property that creates quantities, which defaults to the plural of the struct name: `Meter` becomes `Meters`, `MeterPerSecond` becomes `MetersPerSecond`, `Foot` becomes `Feet`.
+- Units can be `record struct`s.
+- Internal units work too: their operators with public units go to an internal class, so they stay internal.
+- Units must be declared directly in a namespace, and can't be generic (`MU0004`).
+
+## What is generated
+
+For `Meter`, in a project that also declares `Second`, `MeterPerSecond` and `Kilometer`, the generator writes (simplified):
+
+```c#
+partial struct Meter : IUnit
+{
+    public static string Symbol => "m";
+}
+
+public static class MeterExtensions
+{
+    extension<T>(T value) where T : INumber<T>
+    {
+        public Quantity<T, Meter> Meters => new(value);
+    }
+
+    extension<T>(Quantity<T, Meter> quantity) where T : INumber<T>
+    {
+        public static Quantity<T, MeterPerSecond> operator /(Quantity<T, Meter> left, Quantity<T, Second> right) => new(left.Value / right.Value);
+        public Quantity<T, Kilometer> ToKilometers() => new(quantity.Value / T.CreateChecked(1000L));
+    }
+}
+```
+
+The extension class lives in the namespace of the unit, so that namespace must be imported where the unit is used.
+</script>
+<script type="text/plain" id="d:conversions">
+# Conversions
+
+Every unit gets a `To` method for each unit of the same dimension, named after its plural:
+
+```c#
+var meters = 3.0.Feet.ToMeters();                           // 0.9144 m
+var speed = 36.0.KilometersPerHour.ToMetersPerSecond();     // 10 m/s
+var hours = 90.0.Minutes.ToHours();                         // 1.5 h
+```
+
+## Never implicit
+
+Like in F#, units are never converted implicitly. Quantities of different units of the same dimension don't mix until one of them is converted:
+
+```c#
+var oops = 1.0.Kilometers + 1.0.Meters;                  // error CS0019
+var fine = 1.0.Kilometers.ToMeters() + 1.0.Meters;       // 1001 m
+```
+
+## Operators keep the scale
+
+Operators between scaled units give scaled units, with no conversion on the way:
+
+```c#
+var trip = 120.0.Kilometers / 1.5.Hours;     // Quantity<double, KilometerPerHour>: 80 km/h
+var distance = trip * 2.0.Hours;             // Quantity<double, Kilometer>: 160 km
+```
+
+## Exact factors
+
+Factors are exact fractions, worked out from the definitions: `0.3048` is 381/1250, and kilometers per hour are 5/18 of a meter per second. They are applied as a multiplication followed by a division:
+
+| Conversion | Generated |
+|---|---|
+| `Foot` to `Meter` | `x * 381 / 1250` |
+| `KilometerPerHour` to `MeterPerSecond` | `x * 5 / 18` |
+| `Meter` to `Kilometer` | `x / 1000` |
+
+So `decimal` quantities stay exact, and integer quantities lose as little as possible: the division truncates, so `2999.Meters.ToKilometers()` is `2 km`.
+
+## Equivalent units don't convert
+
+Units with the same dimension and scale, such as `Hertz` and `Becquerel`, are kept apart: there is no `ToBecquerels()` on hertz. Declaring them apart means they shouldn't mix.
+</script>
+<script type="text/plain" id="d:temperatures">
+# Temperatures
+
+Degrees Celsius and Fahrenheit have an offset: 0 °C is 273.15 K, not 0 K. So a temperature in degrees Celsius isn't an amount, it's a **point on a scale**, and points follow different rules, like `DateTime` and `TimeSpan`.
+
+```c#
+using Moonad.Units.SI;          // Kelvin, DegreeCelsius
+using Moonad.Units.Imperial;    // DegreeFahrenheit, DegreeRankine
+
+var room = 20.0.DegreesCelsius;               // QuantityPoint<double, DegreeCelsius>
+var fever = 102.2.DegreesFahrenheit;          // QuantityPoint<double, DegreeFahrenheit>
+
+var f = room.ToDegreesFahrenheit();           // 68 °F
+var k = room.ToKelvins();                     // 293.15 K, a Quantity: use it in formulas
+var c = fever.ToDegreesCelsius();             // 39 °C
+```
+
+## Points and differences
+
+The values of units with an offset are points, of type `QuantityPoint<T, TUnit>`. Subtracting two points gives a difference, an ordinary quantity, and adding a difference to a point moves it:
+
+| Operation | Result |
+|---|---|
+| point − point | difference: `30 °C − 20 °C` is `10 K` |
+| point ± difference | point: `20 °C + 5 K` is `25 °C` |
+| difference + point | point |
+| point + point | doesn't compile |
+| point × or ÷ anything | doesn't compile |
+| −point | doesn't compile |
+
+Differences of degrees Celsius are in kelvins, and differences of degrees Fahrenheit in degrees Rankine: the units with the same size of degree and no offset.
+
+```c#
+Quantity<double, Kelvin> rise = c - room;      // 19 K
+var warmer = room + 5.0.Kelvins;               // 25 °C
+bool hotter = c > room;                        // points compare
+```
+
+## Why points can't be added
+
+Adding two temperatures gives a different answer depending on where the zero is: 10 °C + 10 °C would be 20 °C, but 283.15 K + 283.15 K is 566.3 K, which is 293.15 °C. Multiplying has the same problem. So these don't compile, and the analyzer explains why:
+
+```text
+error MU0005: Can't add 'DegreeCelsius' (°C) to 'DegreeCelsius' (°C): values of a unit with an offset are points on a scale and can't be added; subtract them to get a difference in 'Kelvin' (K), or add a difference to one of them
+error MU0005: Can't multiply 'DegreeCelsius' (°C) by a number without a unit: values of a unit with an offset can't be multiplied or divided, since the result would depend on where its zero is; convert it first to a unit without one, such as with ToKelvins()
+```
+
+For physics, convert to kelvins first: `room.ToKelvins()` is a `Quantity<double, Kelvin>`, which multiplies and divides like any other quantity.
+
+## Negative temperatures
+
+Write negative points with parentheses: `(-40.0).DegreesCelsius`. Without them, `-40.0.DegreesCelsius` would negate `40.0.DegreesCelsius`, and negating a point has no meaning, so it doesn't compile:
+
+```text
+error MU0005: Can't negate 'DegreeCelsius' (°C): values of a unit with an offset have no opposite, since it would depend on where its zero is; for a negative value, write (-40.0).DegreesCelsius
+```
+
+## Exact conversions
+
+Conversions with an offset are exact too, written over a common denominator: degrees Fahrenheit to Celsius is `(x * 5 - 160) / 9`, so 212 °F is exactly 100 °C, and `37m.DegreesCelsius.ToDegreesFahrenheit()` is exactly `98.6 °F`.
+
+> These conversions use integer constants such as 5463/20 for 273.15, so use `double`, `decimal`, `int` or `long` with them, not `byte` or unsigned types.
+
+## Other scales
+
+Declare other scales with `Zero`, where the zero of the scale is, and `Of`, the size of its degree, which must match a unit without an offset:
+
+```c#
+// Réaumur: water freezes at 0 °Ré and boils at 80 °Ré
+[Unit("Ré", Of = "5 / 4 * Kelvin")] public partial struct ReaumurDegree;
+[Unit("°Ré", Of = "ReaumurDegree", Zero = "273.15 * Kelvin")] public partial struct DegreeReaumur;
+
+var boiling = 100.0.DegreesCelsius.ToDegreesReaumur();   // 80 °Ré
+```
+
+A leading `-` puts the zero below the zero of the other unit. Units with an offset can't be part of other definitions: use their unit of differences instead.
+</script>
+<script type="text/plain" id="d:si">
+# SI and imperial units
+
+The units of the International System of Units (SI) come ready to use in `Moonad.Units.SI`, with the operators and conversions between them already generated:
+
+```c#
+using Moonad.Units.SI;
+
+var force = 80.0.Kilograms * 9.8.MetersPerSecondSquared;   // 784 N
+var power = force * 3.0.Meters / 2.0.Seconds;              // 1176 W
+var current = 230.0.Volts / 10.0.Ohms;                     // 23 A
+var meters = 1.5.Kilometers.ToMeters();                    // 1500 m
+```
+
+## Base units
+
+| Unit | Symbol | Quantity |
+|---|---|---|
+| `Meter` | m | length |
+| `Kilogram` | kg | mass |
+| `Second` | s | time |
+| `Ampere` | A | electric current |
+| `Kelvin` | K | thermodynamic temperature |
+| `Mole` | mol | amount of substance |
+| `Candela` | cd | luminous intensity |
+
+## Derived units with special names
+
+| Unit | Symbol | Quantity | Definition |
+|---|---|---|---|
+| `Hertz` | Hz | frequency | `1 / Second` |
+| `Newton` | N | force | `Kilogram * Meter / Second ^ 2` |
+| `Pascal` | Pa | pressure | `Newton / Meter ^ 2` |
+| `Joule` | J | energy | `Newton * Meter` |
+| `Watt` | W | power | `Joule / Second` |
+| `Coulomb` | C | electric charge | `Ampere * Second` |
+| `Volt` | V | electric potential | `Watt / Ampere` |
+| `Farad` | F | capacitance | `Coulomb / Volt` |
+| `Ohm` | Ω | resistance | `Volt / Ampere` |
+| `Siemens` | S | conductance | `Ampere / Volt` |
+| `Weber` | Wb | magnetic flux | `Volt * Second` |
+| `Tesla` | T | magnetic flux density | `Weber / Meter ^ 2` |
+| `Henry` | H | inductance | `Weber / Ampere` |
+| `Gray` | Gy | absorbed dose | `Joule / Kilogram` |
+| `Katal` | kat | catalytic activity | `Mole / Second` |
+| `DegreeCelsius` | °C | Celsius temperature | `Kelvin`, with `Zero = "273.15 * Kelvin"` |
+
+## Common and scaled units
+
+| Unit | Symbol | Definition |
+|---|---|---|
+| `SquareMeter` | m² | `Meter ^ 2` |
+| `CubicMeter` | m³ | `Meter ^ 3` |
+| `MeterPerSecond` | m/s | `Meter / Second` |
+| `MeterPerSecondSquared` | m/s² | `Meter / Second ^ 2` |
+| `KilogramPerCubicMeter` | kg/m³ | `Kilogram / Meter ^ 3` |
+| `Kilometer` | km | `1000 * Meter` |
+| `Centimeter` | cm | `Meter / 100` |
+| `Millimeter` | mm | `Meter / 1000` |
+| `Gram` | g | `Kilogram / 1000` |
+| `Millisecond` | ms | `Second / 1000` |
+| `Minute` | min | `60 * Second` |
+| `Hour` | h | `60 * Minute` |
+| `Liter` | L | `CubicMeter / 1000` |
+
+## Imperial units
+
+`Moonad.Units.Imperial` has the Fahrenheit scale and its absolute counterpart:
+
+| Unit | Symbol | Definition |
+|---|---|---|
+| `DegreeRankine` | °R | `5 / 9 * Kelvin` |
+| `DegreeFahrenheit` | °F | `DegreeRankine`, with `Zero = "459.67 * DegreeRankine"` |
+
+## Left out on purpose
+
+Some SI units can't be told apart from others by their dimension, so including them would make results ambiguous: radian and steradian (dimensionless), becquerel (the same as hertz), sievert (the same as gray), and lumen and lux (their steradian cancels out). Declare them in your project if you need them.
+
+## Your units first
+
+Your units can build on these, and take precedence over them by name. Names in `Of` resolve to the closest unit: your project's units first, then the ones of referenced projects and packages, then the SI units. So declaring your own `Meter` is fine, and `"Moonad.Units.SI.Meter"` still reaches the SI one.
+
+```c#
+using Moonad.Units.SI;
+
+[Unit("km/h", Of = "Kilometer / Hour")] public partial struct KilometerPerHour;
+
+var trip = 120.0.Kilometers / 1.5.Hours;      // 80 km/h
+var speed = trip.ToMetersPerSecond();         // 22.22 m/s
+```
+</script>
+<script type="text/plain" id="d:sharing">
+# Sharing units
+
+Units declared in one project can be used by others: a library of units is just a project that references Moonad.Units and declares public units.
+
+```c#
+// Physics.csproj
+namespace Physics;
+
+[Unit("ly", Of = "9460730472580800 * Moonad.Units.SI.Meter")] public partial struct LightYear;
+[Unit("pc", Of = "3.0857e16 * Moonad.Units.SI.Meter")] public partial struct Parsec;
+```
+
+```c#
+// App.csproj, referencing Physics
+using Physics;
+
+var distance = 4.24.LightYears;
+var parsecs = distance.ToParsecs();
+```
+
+## What is generated where
+
+The public units of referenced projects and packages take part in definitions, operators and conversions. Each project generates only the operators and conversions that involve at least one of its own units: the others were already generated by the project that could see all their units. So a unit of yours defined from referenced ones gets its operators with them, and the referenced units don't change.
+
+Internal units stay inside their project: other projects don't see them.
+
+## Name resolution
+
+Names in `Of` resolve to the closest unit:
+
+1. a qualified name, such as `"Moonad.Units.SI.Meter"`, that matches exactly;
+2. a unit of the same project;
+3. a unit of a referenced project or package;
+4. an SI unit.
+
+Two units with the same name are ambiguous only at the same level, so units with the same name in two referenced projects must be qualified, such as `"Astronomy.Parsec"`, and the error `MU0002` says so. Units of referenced projects keep the definitions they were compiled with: a unit of yours named `Meter` doesn't change what `Meter` means in them.
+</script>
+<script type="text/plain" id="d:analyzer">
+# The analyzer
+
+When units don't match, the code doesn't compile, and the compiler says so in terms of types:
+
+```text
+error CS0019: Operator '+' cannot be applied to operands of type 'Quantity<double, Meter>' and 'Quantity<double, Second>'
+```
+
+Next to each of these errors, at the same place, an analyzer explains it in terms of units, with what to do about it:
+
+```text
+error MU0005: Can't add 'Second' (s) to 'Meter' (m): they have different dimensions
+error MU0005: Can't add 'Foot' (ft) to 'Meter' (m) without converting one of them first, such as with ToMeters()
+error MU0005: Can't use 'Foot' (ft) as 'Meter' (m) without converting it first, with ToMeters()
+error MU0005: Can't use 'Meter' (m) as a number: read its Value
+error MU0006: Can't divide 'Meter' (m) by 'Hour' (h): no unit is declared as Meter / Hour; declare one with Of = "Meter / Hour", or convert the operands first so the result is 'MeterPerSecond' (m/s)
+error MU0006: Can't multiply 'Second' (s) by 'Second' (s): no unit is declared as Second ^ 2; declare one with Of = "Second ^ 2"
+```
+
+Compiler errors can't be replaced, only explained, so both are reported. Try any combination on the [bench](#/bench).
+
+## Diagnostics
+
+| Id | Severity | Meaning |
+|---|---|---|
+| `MU0000` | Error | The project doesn't use C# 14 |
+| `MU0001` | Error | A unit isn't `partial` |
+| `MU0002` | Error | An `Of` or `Zero` definition is invalid, unknown, ambiguous or circular |
+| `MU0003` | Warning | Two units have the same dimension and scale, so operations resulting in them and conversions between them aren't generated |
+| `MU0004` | Error | A unit is nested or generic |
+| `MU0005` | Error | Explains a compiler error between quantities whose units don't match |
+| `MU0006` | Error | Explains a compiler error on `*` or `/` whose result isn't a declared unit |
+| `MU0007` | Error | A `Quantity` of a unit with an offset, or a `QuantityPoint` of a unit without one |
+
+## Invalid definitions
+
+`MU0002` says what's wrong with a definition, and where:
+
+```text
+error MU0002: The definition of the unit 'Broken' is invalid: there is no unit named 'Furlong'
+error MU0002: The definition of the unit 'Broken' is invalid: an offset such as '+ 273.15' can't be part of Of; give the unit a Zero instead, such as Of = "Kelvin", Zero = "273.15 * Kelvin" at position 7 of "Meter + 273.15"
+```
+</script>
+<script type="text/plain" id="d:performance">
+# Performance
+
+`Quantity<T, TUnit>` and `QuantityPoint<T, TUnit>` are `readonly struct`s holding only the number: `Quantity<double, Meter>` has the size of a `double`, the operators are one arithmetic operation each, and the unit exists only for the compiler. Like F#'s units of measure, they cost nothing at run time.
+
+## Benchmarks
+
+The benchmarks in the [repository](https://github.com/moonad-dotnet/moonad.units/tree/main/bench/Moonad.Units.Benchmarks) run the same loops over 1024 values, with raw `double`s and with quantities:
+
+| Category | `double` | Quantity | Ratio | Allocated |
+|---|---|---|---|---|
+| Distance: Σ speed × time | 371.4 ns | 366.7 ns | 0.99 | - |
+| Force: max of mass × acceleration | 491.4 ns | 489.3 ns | 1.00 | - |
+| Conversion: Σ km to m | 353.3 ns | 354.1 ns | 1.00 | - |
+| Temperature: Σ °F to °C | 731.4 ns | 731.2 ns | 1.00 | - |
+
+BenchmarkDotNet 0.15.8, .NET 10.0.15, Intel Core i9-13900KS, Linux. Run them with:
+
+```shell
+dotnet run -c Release --project bench/Moonad.Units.Benchmarks -- --filter '*'
+```
+
+## Exactness
+
+Conversion factors are exact fractions, applied as a multiplication followed by a division, with the constants written into the generated code. With `decimal`, conversions such as `37m.DegreesCelsius.ToDegreesFahrenheit()` are exact (`98.6 °F`); with `double`, they are as precise as one multiplication and one division.
+</script>
+<script type="text/plain" id="d:cheatsheet">
+# Cheat sheet
+
+## Declaring
+
+| Code | Meaning |
+|---|---|
+| `[Unit("m")] public partial struct Meter;` | a base unit |
+| `[Unit("m/s", Of = "Meter / Second")]` | a derived unit |
+| `[Unit("N", Of = "Kilogram * Meter / Second ^ 2")]` | products, quotients and powers |
+| `[Unit("km", Of = "1000 * Meter")]` | a scaled unit |
+| `[Unit("in", Of = "Foot / 12")]` | scales compose |
+| `[Unit("°C", Of = "Kelvin", Zero = "273.15 * Kelvin")]` | a unit with an offset |
+| `[Unit("L", Of = "CubicMeter / 1000", Plural = "Litres")]` | a custom property name |
+| `Of = "Moonad.Units.SI.Meter"` | a qualified name |
+
+## Quantities
+
+| Code | Result |
+|---|---|
+| `100.0.Meters` | `Quantity<double, Meter>` |
+| `3.Meters` | `Quantity<int, Meter>` |
+| `a + b`, `a - b`, `-a`, `a < b` | same unit only |
+| `a * 2.0`, `a / 2.0` | scaled by a number |
+| `a / b` (same unit) | a plain number |
+| `100.0.Meters / 9.58.Seconds` | `Quantity<double, MeterPerSecond>` |
+| `50.0.Hertz * 2.0.Seconds` | a plain number |
+| `1.5.Kilometers.ToMeters()` | `1500 m` |
+| `a.Value` | the number |
+| `a.ToString()` | `100 m` |
+
+## Temperatures
+
+| Code | Result |
+|---|---|
+| `20.0.DegreesCelsius` | `QuantityPoint<double, DegreeCelsius>` |
+| `(-40.0).DegreesCelsius` | a negative point |
+| `t.ToDegreesFahrenheit()`, `t.ToKelvins()` | conversions with the offset |
+| `t2 - t1` | a difference, in kelvins |
+| `t + 5.0.Kelvins` | a point |
+| `t1 + t2`, `t * 2.0`, `-t` | don't compile |
+
+## Diagnostics
+
+| Id | When |
+|---|---|
+| `MU0000` | not C# 14 |
+| `MU0001` | unit not `partial` |
+| `MU0002` | invalid `Of` or `Zero` |
+| `MU0003` | equivalent units (warning) |
+| `MU0004` | nested or generic unit |
+| `MU0005` | units don't match |
+| `MU0006` | no unit for the result |
+| `MU0007` | `Quantity` of a unit with an offset |
+</script>
+<script>
+/* The rules of the generator and the analyzer, for the units of Moonad.Units.SI and Moonad.Units.Imperial:
+   what a line of code compiles to, or the errors it gets. Scales and offsets are exact BigInt fractions. */
+var Engine=(function(){
+  function gcd(a,b){if(a<0n)a=-a;if(b<0n)b=-b;while(b){var t=a%b;a=b;b=t;}return a;}
+  function Q(n,d){n=BigInt(n);d=d===undefined?1n:BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d)||1n;return {n:n/g,d:d/g};}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}
+  function div(a,b){return Q(a.n*b.d,a.d*b.n);}
+  function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}
+  function sub(a,b){return add(a,Q(-b.n,b.d));}
+  function eq(a,b){return a.n===b.n&&a.d===b.d;}
+  function isOne(a){return a.n===1n&&a.d===1n;}
+  var ZERO=Q(0),ONE=Q(1);
+
+  var BASE=['m','kg','s','A','K','mol','cd'];
+  // name, symbol, plural, exponents of m kg s A K mol cd, scale, group, [zero, delta] for units with an offset
+  var RAW=[
+    ['Meter','m','Meters',[1,0,0,0,0,0,0],ONE,'Base'],
+    ['Kilogram','kg','Kilograms',[0,1,0,0,0,0,0],ONE,'Base'],
+    ['Second','s','Seconds',[0,0,1,0,0,0,0],ONE,'Base'],
+    ['Ampere','A','Amperes',[0,0,0,1,0,0,0],ONE,'Base'],
+    ['Kelvin','K','Kelvins',[0,0,0,0,1,0,0],ONE,'Base'],
+    ['Mole','mol','Moles',[0,0,0,0,0,1,0],ONE,'Base'],
+    ['Candela','cd','Candelas',[0,0,0,0,0,0,1],ONE,'Base'],
+    ['Hertz','Hz','Hertz',[0,0,-1,0,0,0,0],ONE,'Derived'],
+    ['Newton','N','Newtons',[1,1,-2,0,0,0,0],ONE,'Derived'],
+    ['Pascal','Pa','Pascals',[-1,1,-2,0,0,0,0],ONE,'Derived'],
+    ['Joule','J','Joules',[2,1,-2,0,0,0,0],ONE,'Derived'],
+    ['Watt','W','Watts',[2,1,-3,0,0,0,0],ONE,'Derived'],
+    ['Coulomb','C','Coulombs',[0,0,1,1,0,0,0],ONE,'Derived'],
+    ['Volt','V','Volts',[2,1,-3,-1,0,0,0],ONE,'Derived'],
+    ['Farad','F','Farads',[-2,-1,4,2,0,0,0],ONE,'Derived'],
+    ['Ohm','Ω','Ohms',[2,1,-3,-2,0,0,0],ONE,'Derived'],
+    ['Siemens','S','Siemens',[-2,-1,3,2,0,0,0],ONE,'Derived'],
+    ['Weber','Wb','Webers',[2,1,-2,-1,0,0,0],ONE,'Derived'],
+    ['Tesla','T','Teslas',[0,1,-2,-1,0,0,0],ONE,'Derived'],
+    ['Henry','H','Henries',[2,1,-2,-2,0,0,0],ONE,'Derived'],
+    ['Gray','Gy','Grays',[2,0,-2,0,0,0,0],ONE,'Derived'],
+    ['Katal','kat','Katals',[0,0,-1,0,0,1,0],ONE,'Derived'],
+    ['DegreeCelsius','°C','DegreesCelsius',[0,0,0,0,1,0,0],ONE,'Temperature',Q(5463,20),'Kelvin'],
+    ['SquareMeter','m²','SquareMeters',[2,0,0,0,0,0,0],ONE,'Common'],
+    ['CubicMeter','m³','CubicMeters',[3,0,0,0,0,0,0],ONE,'Common'],
+    ['MeterPerSecond','m/s','MetersPerSecond',[1,0,-1,0,0,0,0],ONE,'Common'],
+    ['MeterPerSecondSquared','m/s²','MetersPerSecondSquared',[1,0,-2,0,0,0,0],ONE,'Common'],
+    ['KilogramPerCubicMeter','kg/m³','KilogramsPerCubicMeter',[-3,1,0,0,0,0,0],ONE,'Common'],
+    ['Kilometer','km','Kilometers',[1,0,0,0,0,0,0],Q(1000),'Scaled'],
+    ['Centimeter','cm','Centimeters',[1,0,0,0,0,0,0],Q(1,100),'Scaled'],
+    ['Millimeter','mm','Millimeters',[1,0,0,0,0,0,0],Q(1,1000),'Scaled'],
+    ['Gram','g','Grams',[0,1,0,0,0,0,0],Q(1,1000),'Scaled'],
+    ['Millisecond','ms','Milliseconds',[0,0,1,0,0,0,0],Q(1,1000),'Scaled'],
+    ['Minute','min','Minutes',[0,0,1,0,0,0,0],Q(60),'Scaled'],
+    ['Hour','h','Hours',[0,0,1,0,0,0,0],Q(3600),'Scaled'],
+    ['Liter','L','Liters',[3,0,0,0,0,0,0],Q(1,1000),'Scaled'],
+    ['DegreeRankine','°R','DegreesRankine',[0,0,0,0,1,0,0],Q(5,9),'Imperial'],
+    ['DegreeFahrenheit','°F','DegreesFahrenheit',[0,0,0,0,1,0,0],Q(5,9),'Imperial',Q(45967,180),'DegreeRankine']
+  ];
+  var UNITS=RAW.map(function(r){return {name:r[0],symbol:r[1],plural:r[2],exp:r[3],key:r[3].join(','),scale:r[4],group:r[5],zero:r[6]||ZERO,deltaName:r[7]||null,point:!!r[6]};});
+  var BY={};UNITS.forEach(function(u){BY[u.name]=u;});
+  UNITS.forEach(function(u){u.delta=u.deltaName?BY[u.deltaName]:null;});
+
+  function describe(u){return "'"+u.name+"' ("+u.symbol+")";}
+  function type(u){return (u.point?'QuantityPoint':'Quantity')+'<double, '+u.name+'>';}
+  function dimension(exp,scale){
+    var sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+    var parts=[];exp.forEach(function(e,i){if(e)parts.push(BASE[i]+(e===1?'':String(e).split('').map(function(c){return sup[c];}).join('')));});
+    var base=parts.length?parts.join('·'):'1';
+    return isOne(scale)?base:display(scale)+' '+base;
+  }
+  /* A fraction as a decimal when it terminates (0.3048), otherwise n/d (5/18). */
+  function display(q){
+    var d=q.d,p=0,c;
+    [2n,5n].forEach(function(f){c=0;while(d%f===0n){d/=f;c++;}p=Math.max(p,c);});
+    if(d!==1n)return q.n+'/'+q.d;
+    var neg=q.n<0n,s=((neg?-q.n:q.n)*10n**BigInt(p)/q.d).toString();
+    while(s.length<p+1)s='0'+s;
+    return (neg?'-':'')+(p?s.slice(0,s.length-p)+'.'+s.slice(s.length-p):s);
+  }
+
+  /* Conversions as target = source * factor + offset; equivalent units don't convert. */
+  function conversions(u){
+    return UNITS.filter(function(v){return v!==u&&v.key===u.key&&u.key!=='0,0,0,0,0,0,0';}).map(function(v){
+      return {target:v,factor:div(u.scale,v.scale),offset:div(sub(u.zero,v.zero),v.scale)};
+    }).filter(function(c){return !isOne(c.factor)||c.offset.n!==0n;});
+  }
+  function convertsTo(from,to){return conversions(from).some(function(c){return c.target===to;});}
+  function hint(from,to,prefix,sep){return convertsTo(from,to)?(sep||',')+' '+(prefix||'')+'with To'+to.plural+'()':'';}
+
+  /* Same arithmetic as the generated code: (x * A + B) / D, multiplying first. */
+  function apply(x,c){
+    var D=c.factor.d*c.offset.d/gcd(c.factor.d,c.offset.d),A=c.factor.n*(D/c.factor.d),B=c.offset.n*(D/c.offset.d),v=x;
+    if(A!==1n)v=v*Number(A);
+    if(B>0n)v=v+Number(B);
+    if(B<0n)v=v-Number(-B);
+    if(D!==1n)v=v/Number(D);
+    return v;
+  }
+  function formula(c){
+    var D=c.factor.d*c.offset.d/gcd(c.factor.d,c.offset.d),A=c.factor.n*(D/c.factor.d),B=c.offset.n*(D/c.offset.d),s='x';
+    if(A!==1n)s+=' * '+A;
+    if(B>0n)s+=' + '+B;
+    if(B<0n)s+=' - '+(-B);
+    if(D!==1n)s=(B===0n?s:'('+s+')')+' / '+D;
+    return s;
+  }
+
+  /* double.ToString(): the shortest round-trip digits, in E notation from 1E+17 up and from 1E-05 down. */
+  function fmt(x){
+    if(isNaN(x))return 'NaN';
+    if(!isFinite(x))return x>0?'∞':'-∞';
+    if(x===0)return Object.is(x,-0)?'-0':'0';
+    var m=/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(x.toExponential()),sign=m[1],digits=m[2]+(m[3]||''),e=+m[4];
+    if(e>=17||e<-4){var exp=Math.abs(e);return sign+digits[0]+(digits.length>1?'.'+digits.slice(1):'')+'E'+(e<0?'-':'+')+(exp<10?'0':'')+exp;}
+    if(e<0)return sign+'0.'+'0'.repeat(-e-1)+digits;
+    if(digits.length<=e+1)return sign+digits+'0'.repeat(e+1-digits.length);
+    return sign+digits.slice(0,e+1)+'.'+digits.slice(e+1);
+  }
+  /* A C# double literal: 100.0, 9.58, (-40.0). */
+  function literal(x){var s=fmt(x);if(!/[.E]/.test(s))s+='.0';return x<0||Object.is(x,-0)?'('+s+')':s;}
+
+  var VERB={'+':function(l,r){return 'add '+r+' to '+l;},'-':function(l,r){return 'subtract '+r+' from '+l;},
+            '*':function(l,r){return 'multiply '+l+' by '+r;},'/':function(l,r){return 'divide '+l+' by '+r;}};
+  function join(us,conj){var l=us.map(describe);return l.length===1?l[0]:l.slice(0,-1).join(', ')+' '+conj+' '+l[l.length-1];}
+
+  function equivalents(exp,scale){var k=exp.join(',');return UNITS.filter(function(u){return !u.point&&u.key===k&&eq(u.scale,scale);});}
+
+  /* Why an operation with a point doesn't compile (QuantityAnalyzer.PointReason). */
+  function pointReason(op,l,r){
+    var p=l.point?l:r,o=l.point?r:l,delta=p.delta;
+    if(op==='*'||op==='/'){
+      var t=conversions(p).map(function(c){return c.target;}).filter(function(u){return !u.point;});
+      t.sort(function(a,b){return (isOne(a.scale)?0:1)-(isOne(b.scale)?0:1);});
+      return ': values of a unit with an offset can\'t be multiplied or divided, since the result would depend on where its zero is; convert it first to a unit without one'+(t.length?', such as with To'+t[0].plural+'()':'');
+    }
+    if(o.point&&op==='+')return ': values of a unit with an offset are points on a scale and can\'t be added; subtract them to get a difference in '+describe(delta)+', or add a difference to one of them';
+    if(p.key!==o.key)return ': they have different dimensions';
+    if(!o.point&&(op==='+'||(op==='-'&&l.point)))return ': differences of '+describe(p)+' are in '+describe(delta)+hint(o,delta,'convert it first ',';');
+    return ' without converting one of them first'+hint(p,o,'such as ');
+  }
+
+  /* left op right, with left and right as {value, unit}: {code, ok, type, value, text, errors} */
+  function evaluate(left,op,right){
+    var l=left.unit,r=right.unit;
+    var code='var result = '+literal(left.value)+'.'+l.plural+' '+op+' '+literal(right.value)+'.'+r.plural+';';
+    function result(u,v){return {code:code,ok:true,type:u?type(u):'double',unit:u,value:v,text:fmt(v)+(u?' '+u.symbol:''),dimension:u?dimension(u.exp,u.scale):'1'};}
+    function fail(id,reason){
+      return {code:code,ok:false,errors:[
+        'error CS0019: Operator \''+op+'\' cannot be applied to operands of type \''+type(l)+'\' and \''+type(r)+'\'',
+        'error '+id+': Can\'t '+VERB[op](describe(l),describe(r))+reason]};
+    }
+    var a=left.value,b=right.value,calc={'+':a+b,'-':a-b,'*':a*b,'/':a/b}[op];
+
+    if(l.point||r.point){
+      if(op==='-'&&l.point&&r===l)return result(l.delta,calc);
+      if((op==='+'||op==='-')&&l.point&&r===l.delta)return result(l,calc);
+      if(op==='+'&&r.point&&l===r.delta)return result(r,calc);
+      return fail('MU0005',pointReason(op,l,r));
+    }
+    if(op==='+'||op==='-'){
+      if(l===r)return result(l,calc);
+      if(l.key!==r.key)return fail('MU0005',': they have different dimensions');
+      if(eq(l.scale,r.scale))return fail('MU0005',': they are equivalent units, which are kept apart (MU0003)');
+      return fail('MU0005',' without converting one of them first'+hint(r,l,'such as '));
+    }
+    if(op==='/'&&l===r)return result(null,calc);
+    var sign=op==='*'?1:-1,exp=l.exp.map(function(e,i){return e+sign*r.exp[i];});
+    var scale=op==='*'?mul(l.scale,r.scale):div(l.scale,r.scale);
+    if(exp.every(function(e){return e===0;})){
+      if(isOne(scale))return result(null,calc);
+      return fail('MU0005',' without converting one of them first'+hint(r,l,'such as '));
+    }
+    var same=equivalents(exp,scale);
+    if(same.length===1)return result(same[0],calc);
+    if(same.length>1)return fail('MU0006',': the result is ambiguous between the equivalent units '+join(same,'and')+' (MU0003)');
+    var def=op==='*'&&l===r?l.name+' ^ 2':l.name+' '+op+' '+r.name,k=exp.join(',');
+    var similar=UNITS.filter(function(u){return !u.point&&u.key===k;});
+    return fail('MU0006',': no unit is declared as '+def+'; declare one with Of = "'+def+'"'+(similar.length?', or convert the operands first so the result is '+join(similar,'or'):''));
+  }
+
+  function convert(left,target){
+    var c=conversions(left.unit).filter(function(c){return c.target===target;})[0];
+    var code='var result = '+literal(left.value)+'.'+left.unit.plural+'.To'+target.plural+'();';
+    if(!c)return {code:code,ok:false,errors:['error CS1061: \''+type(left.unit)+'\' does not contain a definition for \'To'+target.plural+'\'']};
+    var v=apply(left.value,c);
+    return {code:code,ok:true,type:type(target),unit:target,value:v,text:fmt(v)+' '+target.symbol,dimension:dimension(target.exp,target.scale),formula:formula(c)};
+  }
+
+  return {units:UNITS,byName:BY,evaluate:evaluate,convert:convert,conversions:conversions,fmt:fmt,literal:literal,dimension:dimension,display:display,type:type,describe:describe};
+})();
+(function(){
+  var app=document.getElementById('app'),root=document.documentElement;
+
+  /* ---------- helpers ---------- */
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function slug(s){return s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+  var KW={};
+  'abstract as async await base bool break byte case catch char class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach get if implicit in init int interface internal is lock long namespace new null object operator out override params private protected public readonly record ref return sbyte sealed set short static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile when where while extension'.split(' ').forEach(function(w){KW[w]=1;});
+  function hl(src,lang){
+    if(lang==='shell')return esc(src).replace(/^(PM&gt;|\$)/gm,'<span class="t-c">$1</span>').replace(/\b(dotnet|Install-Package)\b/g,'<span class="t-f">$1</span>');
+    if(lang==='text')return src.split('\n').map(function(l){
+      var m=/^(error|warning) ((?:CS|MU)\d{4}): (.*)$/.exec(l);
+      if(!m)return esc(l);
+      var mu=m[2].indexOf('MU')===0;
+      return '<span class="'+(mu?'t-err':'t-cs')+'">'+m[1]+' '+m[2]+':</span> <span class="'+(mu?'t-mu':'t-cs')+'">'+esc(m[3])+'</span>';
+    }).join('\n');
+    var re=/(\/\/.*$)|(\$?@?"(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)')|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[mMfFdDL]?\b)|([A-Za-z_][A-Za-z0-9_]*)|(=>|[-+*\/^<>=!]=?)/gm;
+    var out='',last=0,m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      var t=m[0],c='',prev=src.charAt(m.index-1);last=re.lastIndex;
+      if(m[1])c='t-c';else if(m[2]||m[3])c='t-s';else if(m[4])c='t-n';
+      else if(m[5]){
+        var rest=src.slice(last);
+        if(KW[t])c='t-k';
+        else if(prev==='['&&/^\(/.test(rest))c='t-a';
+        else if(/^\s*\(/.test(rest)||/^<[A-Za-z, <>]*>\s*\(/.test(rest))c='t-f';
+        else if(prev==='.')c='t-p';
+        else if(/^[A-Z]/.test(t))c='t-t';
+      }
+      else if(m[6])c='t-o';
+      out+=c?'<span class="'+c+'">'+esc(t)+'</span>':esc(t);
+    }
+    return out+esc(src.slice(last));
+  }
+  var LANG={'c#':'C#',csharp:'C#',shell:'Shell',text:'Build output'};
+  function codeBlock(src,lang){
+    lang=(lang||'c#').toLowerCase();
+    var kind=lang==='shell'?'shell':lang==='text'?'text':'cs';
+    return '<div class="code"><div class="code-h"><span>'+(LANG[lang]||lang)+'</span><button class="cp" type="button">Copy</button></div><pre><code>'+hl(src,kind)+'</code></pre></div>';
+  }
+  var ICON_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  /* ---------- markdown ---------- */
+  function inl(s){
+    s=esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(m,t,u){return '<a class="ln" href="'+u+'"'+(u.charAt(0)==='#'?'':' rel="noopener"')+'>'+t+'</a>';});
+  }
+  function cells(l){return l.trim().replace(/^\||\|$/g,'').split('|').map(function(c){return c.trim();});}
+  function md(src,key){
+    var L=src.replace(/\r/g,'').split('\n'),out='',i=0,toc=[],title='',lead='',m,seen={},text=[];
+    function uid(b){var k=b||'s',n=2;while(seen[k]){k=b+'-'+n++;}seen[k]=1;return k;}
+    while(i<L.length){
+      var l=L[i];
+      m=/^```(\S*)/.exec(l);
+      if(m){var c=[];i++;while(i<L.length&&!/^```/.test(L[i])){c.push(L[i]);i++;}i++;out+=codeBlock(c.join('\n'),m[1]);continue;}
+      m=/^(#{1,3}) (.*)$/.exec(l);
+      if(m){var n=m[1].length,t=m[2];
+        if(n===1)title=t;
+        else if(n===2){var gid=uid(slug(t));out+='<h2 id="'+gid+'"><a class="anc" href="#/guide/'+key+'/'+gid+'" aria-hidden="true">#</a>'+inl(t)+'</h2>';toc.push([gid,t]);}
+        else{var id=uid(slug(t));out+='<h3 id="'+id+'">'+inl(t)+'</h3>';toc.push([id,t]);}
+        i++;continue;}
+      if(/^\|/.test(l)){
+        var rows=[];while(i<L.length&&/^\|/.test(L[i])){rows.push(cells(L[i]));i++;}
+        var head=rows.shift();rows=rows.filter(function(r){return !/^:?-+:?$/.test(r[0]);});
+        rows.forEach(function(r){text.push(r.join(' '));});
+        out+='<div class="tw"><table><thead><tr>'+head.map(function(c){return '<th>'+inl(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+          rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+inl(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
+        continue;}
+      if(/^> /.test(l)){out+='<div class="note">'+ICON_INFO+'<div>'+inl(l.slice(2))+'</div></div>';text.push(l);i++;continue;}
+      if(/^(- |\d+\. )/.test(l)){var ord=/^\d/.test(l),li='';while(i<L.length&&/^(- |\d+\. )/.test(L[i])){li+='<li>'+inl(L[i].replace(/^(- |\d+\. )/,''))+'</li>';text.push(L[i]);i++;}out+=(ord?'<ol>':'<ul>')+li+(ord?'</ol>':'</ul>');continue;}
+      if(!l.trim()){i++;continue;}
+      var p=[];while(i<L.length&&L[i].trim()&&!/^(```|#|> |- |\d+\. |\|)/.test(L[i])){p.push(L[i]);i++;}
+      if(!lead)lead=p.join(' ');
+      text.push(p.join(' '));
+      out+='<p>'+inl(p.join(' '))+'</p>';
+    }
+    return {title:title,html:out,toc:toc,lead:lead,text:text.join(' ')};
+  }
+
+  /* ---------- content ---------- */
+  var NAV=[
+    ['why','Why units'],['install','Install'],['quantities','Quantities'],['units','Declaring units'],['conversions','Conversions'],
+    ['temperatures','Temperatures'],['si','SI and imperial units'],['sharing','Sharing units'],['analyzer','The analyzer'],
+    ['performance','Performance'],['cheatsheet','Cheat sheet']
+  ];
+  var PAGES={};
+  NAV.forEach(function(n){var el=document.getElementById('d:'+n[0]);if(el)PAGES[n[0]]=md(el.textContent,n[0]);});
+  function num(i){return (i<9?'0':'')+(i+1);}
+
+  /* ---------- bench ---------- */
+  var U=Engine.units,BY=Engine.byName;
+  var OPS=[['+','+','add'],['-','−','subtract'],['*','×','multiply'],['/','÷','divide'],['to','→','convert']];
+  var PRESETS=[
+    ['Speed',100,'Meter','/',9.58,'Second'],
+    ['Force',80,'Kilogram','*',9.8,'MeterPerSecondSquared'],
+    ['Mix-up',100,'Meter','+',9.58,'Second'],
+    ['Scales',1.5,'Kilometer','+',300,'Meter'],
+    ['No unit yet',120,'Kilometer','/',1.5,'Hour'],
+    ['Convert',1.5,'Kilometer','to',0,'Meter'],
+    ['Hot + hot',20,'DegreeCelsius','+',20,'DegreeCelsius'],
+    ['Fever',102.2,'DegreeFahrenheit','to',0,'DegreeCelsius'],
+    ['Warming',30,'DegreeCelsius','-',20,'DegreeCelsius']
+  ];
+  var bench={a:100,ua:'Meter',op:'/',b:9.58,ub:'Second',ut:'Kilometer'};
+  var GROUPS=[['Base','Base units'],['Derived','Derived units'],['Common','Common units'],['Scaled','Scaled units'],['Temperature','Temperature'],['Imperial','Moonad.Units.Imperial']];
+  function unitOptions(list,value){
+    return GROUPS.map(function(g){
+      var us=list.filter(function(u){return u.group===g[0];});
+      return us.length?'<optgroup label="'+g[1]+'">'+us.map(function(u){return '<option value="'+u.name+'"'+(u.name===value?' selected':'')+'>'+esc(u.name)+' ('+esc(u.symbol)+')</option>';}).join('')+'</optgroup>':'';
+    }).join('');
+  }
+  function benchHtml(){
+    return '<div class="panel bench marks" id="bench"><div class="bench-h"><span>bench.cs</span><b>· dimensional analysis</b><span class="st" id="st"><span class="led"></span><span id="stt">compiles</span></span></div>'+
+      '<div class="bench-b">'+
+      '<div class="row"><label class="sr" for="va">First value</label><input class="field" id="va" type="number" step="any" inputmode="decimal"><label class="sr" for="ua">First unit</label><select class="field" id="ua">'+unitOptions(U,bench.ua)+'</select></div>'+
+      '<div class="ops" role="group" aria-label="Operation">'+OPS.map(function(o){return '<button type="button" data-op="'+o[0]+'" aria-label="'+o[2]+'" aria-pressed="false">'+o[1]+'</button>';}).join('')+'</div>'+
+      '<div class="row" id="rowb"><label class="sr" for="vb">Second value</label><input class="field" id="vb" type="number" step="any" inputmode="decimal"><label class="sr" for="ub">Second unit</label><select class="field" id="ub">'+unitOptions(U,bench.ub)+'</select></div>'+
+      '<div class="row t" id="rowt" hidden><span>to</span><label class="sr" for="ut">Target unit</label><select class="field" id="ut"></select></div>'+
+      '<div class="eq" id="eq" aria-hidden="true"></div>'+
+      '<div class="out" id="out" aria-live="polite"></div>'+
+      '<div class="presets"><span>Try</span>'+PRESETS.map(function(p,i){var r=p[3]==='to'?Engine.convert({value:p[1],unit:BY[p[2]]},BY[p[5]]):Engine.evaluate({value:p[1],unit:BY[p[2]]},p[3],{value:p[4],unit:BY[p[5]]});return '<button type="button" class="chip '+(r.ok?'o':'e')+'" data-p="'+i+'">'+esc(p[0])+'</button>';}).join('')+'</div>'+
+      '</div><div class="bench-f">The same rules as the generator and the analyzer, checked against the compiler for every pair of the 38 built-in units.</div></div>';
+  }
+  function d(u){return u.point?u.symbol:Engine.dimension(u.exp,u.scale);}
+  function bindBench(){
+    var va=document.getElementById('va'),vb=document.getElementById('vb'),ua=document.getElementById('ua'),ub=document.getElementById('ub'),ut=document.getElementById('ut');
+    var rowb=document.getElementById('rowb'),rowt=document.getElementById('rowt'),out=document.getElementById('out'),eq=document.getElementById('eq'),box=document.getElementById('bench');
+    va.value=bench.a;vb.value=bench.b;
+    function num(v){var x=parseFloat(v);return isNaN(x)?0:x;}
+    function render(flash){
+      var A=BY[bench.ua],res,html;
+      box.querySelectorAll('[data-op]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-op')===bench.op));});
+      var conv=bench.op==='to';
+      rowb.hidden=conv;rowt.hidden=!conv;
+      if(conv){
+        var targets=Engine.conversions(A).map(function(c){return c.target;});
+        if(!targets.some(function(t){return t.name===bench.ut;})&&targets.length)bench.ut=targets[0].name;
+        ut.innerHTML=targets.length?unitOptions(targets,bench.ut):'<option>no other unit of this dimension</option>';
+        ut.disabled=!targets.length;
+        if(!targets.length){
+          eq.innerHTML='<span class="d">'+esc(d(A))+'</span><span>→</span><span class="d x">?</span>';
+          out.innerHTML='<div class="line">'+hl('var result = '+Engine.literal(bench.a)+'.'+A.plural+'.To…();','cs')+'</div><div style="color:var(--code-muted)">No other built-in unit has the dimension of '+esc(Engine.describe(A))+', so it has no conversions.</div>';
+          setStatus(null);return;
+        }
+        res=Engine.convert({value:bench.a,unit:A},BY[bench.ut]);
+        eq.innerHTML='<span class="d">'+esc(d(A))+'</span><span>→</span><span class="d r">'+esc(d(BY[bench.ut]))+'</span>';
+      }else{
+        var B=BY[bench.ub];
+        res=Engine.evaluate({value:bench.a,unit:A},bench.op,{value:bench.b,unit:B});
+        var sym={'+':'+','-':'−','*':'×','/':'÷'}[bench.op];
+        eq.innerHTML='<span class="d">'+esc(d(A))+'</span><span>'+sym+'</span><span class="d">'+esc(d(B))+'</span><span>=</span>'+(res.ok?'<span class="d r">'+esc(res.dimension)+'</span>':'<span class="d x">✗</span>');
+      }
+      html='<div class="line">'+hl(res.code,'cs')+'</div>';
+      if(res.ok){
+        html+='<dl><dt>type</dt><dd class="ty">'+esc(res.type)+'</dd><dt>value</dt><dd class="big">'+esc(res.text)+'</dd>'+
+          (res.formula?'<dt>code</dt><dd class="fx">'+esc(res.formula)+'</dd>':'')+'</dl>';
+      }else{
+        html+='<ul class="errs">'+res.errors.map(function(e){var m=/^(error \w+:)(.*)$/.exec(e);var mu=/MU0/.test(m[1]);return '<li class="'+(mu?'mu':'cs')+'"><b>'+esc(m[1])+'</b>'+esc(m[2])+'</li>';}).join('')+'</ul>';
+      }
+      out.innerHTML=html;
+      if(flash){out.classList.remove('flash');void out.offsetWidth;out.classList.add('flash');}
+      setStatus(res.ok);
+    }
+    function setStatus(ok){
+      box.classList.toggle('bad',ok===false);
+      box.classList.toggle('idle',ok===null);
+      document.getElementById('stt').textContent=ok===false?'doesn’t compile':ok?'compiles':'nothing to convert';
+    }
+    va.addEventListener('input',function(){bench.a=num(va.value);render();});
+    vb.addEventListener('input',function(){bench.b=num(vb.value);render();});
+    ua.addEventListener('change',function(){bench.ua=ua.value;render(true);});
+    ub.addEventListener('change',function(){bench.ub=ub.value;render(true);});
+    ut.addEventListener('change',function(){bench.ut=ut.value;render(true);});
+    box.querySelectorAll('[data-op]').forEach(function(b){b.addEventListener('click',function(){bench.op=b.getAttribute('data-op');render(true);});});
+    box.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){
+      var p=PRESETS[+b.getAttribute('data-p')];
+      bench.a=p[1];bench.ua=p[2];bench.op=p[3];
+      if(p[3]==='to')bench.ut=p[5];else{bench.b=p[4];bench.ub=p[5];}
+      va.value=bench.a;vb.value=bench.b;ua.value=bench.ua;ub.value=bench.ub;render(true);
+    });});
+    render();
+  }
+
+  /* ---------- diagrams ---------- */
+  function ticks(lo,hi,step){var r=[],v=Math.ceil(lo/step-1e-9)*step;for(;v<=hi+1e-9;v+=step)r.push(Math.round(v*1e6)/1e6);return r;}
+  function near(v,step){return Math.abs(v/step-Math.round(v/step))<1e-6;}
+  /* Two scales of the same dimension, aligned: what a conversion looks like. */
+  function dualScale(o){
+    var W=320,pad=16,x=function(b){return pad+(b-o.min)/(o.max-o.min)*(W-2*pad);};
+    function axis(s,y,dir){
+      var lo=(o.min-s.z)/s.s,hi=(o.max-s.z)/s.s,g='<line class="ax" x1="'+pad+'" x2="'+(W-pad)+'" y1="'+y+'" y2="'+y+'"/>';
+      ticks(lo,hi,s.minor).forEach(function(v){
+        var M=near(v,s.label),X=x(v*s.s+s.z).toFixed(1);
+        g+='<line class="tk'+(M?' M':'')+'" x1="'+X+'" x2="'+X+'" y1="'+y+'" y2="'+(y+dir*(M?8:4))+'"/>';
+        if(M)g+='<text x="'+X+'" y="'+(y+dir*(dir<0?13:20))+'" text-anchor="middle">'+String(v).replace('-','−')+'</text>';
+      });
+      return g+'<text class="u" x="'+(W-pad+6)+'" y="'+(y+4)+'">'+esc(s.sym)+'</text>';
+    }
+    var mx=x(o.mark).toFixed(1);
+    return '<svg class="sc" viewBox="0 0 '+(W+24)+' 92" role="img" aria-label="'+esc(o.label)+'">'+axis(o.top,30,-1)+axis(o.bottom,60,1)+
+      '<line class="mk" x1="'+mx+'" x2="'+mx+'" y1="22" y2="68"/></svg>';
+  }
+  var GAUGES=[
+    {title:'1 ft = 0.3048 m',decl:'[Unit("ft", Of = "0.3048 * Meter")]',gen:'x * 381 / 1250',note:'0.3048 is kept as 381/1250: in decimal, 3 ft is exactly 0.9144 m.',
+      s:{label:'Meters above feet',min:0,max:3,mark:1,top:{s:1,z:0,minor:0.1,label:1,sym:'m'},bottom:{s:0.3048,z:0,minor:0.5,label:1,sym:'ft'}}},
+    {title:'36 km/h = 10 m/s',decl:'[Unit("km/h", Of = "Kilometer / Hour")]',gen:'x * 5 / 18',note:'The scale follows the definition: 1000 / 3600 is 5/18, worked out by the generator.',
+      s:{label:'Meters per second above kilometers per hour',min:0,max:30,mark:10,top:{s:1,z:0,minor:1,label:10,sym:'m/s'},bottom:{s:1/3.6,z:0,minor:5,label:20,sym:'km/h'}}},
+    {title:'212 °F = 100 °C',decl:'[Unit("°F", Of = "DegreeRankine", Zero = "459.67 * DegreeRankine")]',gen:'(x * 5 - 160) / 9',note:'Offsets too, over one denominator: the scales cross at −40°, and 212 °F is exactly 100 °C.',
+      s:{label:'Degrees Celsius above degrees Fahrenheit',min:233.15,max:373.15,mark:373.15,top:{s:1,z:273.15,minor:5,label:20,sym:'°C'},bottom:{s:5/9,z:255.3722222222,minor:10,label:40,sym:'°F'}}}
+  ];
+  /* Three temperature scales against one line: absolute zero, ice, body, steam. */
+  function thermo(){
+    var W=680,pad=46,max=400,x=function(k){return pad+k/max*(W-2*pad-30);};
+    var rows=[['K',1,0,20,100,62],['°C',1,273.15,20,100,106],['°F',5/9,255.3722222222,40,200,150]];
+    var ev=[[0,'absolute zero',['0','−273.15','−459.67'],0],[273.15,'water freezes',['273.15','0','32'],0],[310.15,'body',['310.15','37','98.6'],1],[373.15,'water boils',['373.15','100','212'],0]];
+    var g='';
+    ev.forEach(function(e){var X=x(e[0]).toFixed(1),ly=e[3]?30:16;g+='<line class="ev" x1="'+X+'" x2="'+X+'" y1="'+(ly+6)+'" y2="160"/><text class="evl" x="'+X+'" y="'+ly+'" text-anchor="middle">'+e[1]+'</text>';});
+    rows.forEach(function(r,ri){
+      var y=r[5],lo=(0-r[2])/r[1],hi=(max-r[2])/r[1];
+      g+='<text class="row" x="8" y="'+(y+4)+'">'+r[0]+'</text><line class="ax" x1="'+x(0)+'" x2="'+x(max)+'" y1="'+y+'" y2="'+y+'"/>';
+      ticks(lo,hi,r[3]).forEach(function(v){var M=near(v,r[4]),X=x(v*r[1]+r[2]).toFixed(1),clear=ev.every(function(e){return Math.abs(x(e[0])-X)>18;});g+='<line class="tk'+(M?' M':'')+'" x1="'+X+'" x2="'+X+'" y1="'+y+'" y2="'+(y-(M?8:4))+'"/>';if(M&&clear)g+='<text x="'+X+'" y="'+(y+15)+'" text-anchor="middle" opacity=".75">'+String(v).replace('-','−')+'</text>';});
+      ev.forEach(function(e){var X=x(e[0]);g+='<circle cx="'+X.toFixed(1)+'" cy="'+y+'" r="3.2" fill="var(--accent)"/><text class="mt" x="'+(X+5).toFixed(1)+'" y="'+(y-6)+'">'+e[2][ri].replace('-','−')+'</text>';});
+    });
+    return '<svg class="sc" viewBox="0 0 '+W+' 172" role="img" aria-label="Kelvin, Celsius and Fahrenheit scales aligned: absolute zero is 0 K, −273.15 °C and −459.67 °F; water freezes at 273.15 K, 0 °C and 32 °F; body temperature is 310.15 K, 37 °C and 98.6 °F; water boils at 373.15 K, 100 °C and 212 °F.">'+g+'</svg>';
+  }
+  /* Every * and / the generator finds between a handful of declarations. */
+  var DECL=[['Meter','m',null],['Second','s',null],['Kilogram','kg',null],['MeterPerSecond','m/s','Meter / Second'],['MeterPerSecondSquared','m/s²','Meter / Second ^ 2'],['Newton','N','Kilogram * Meter / Second ^ 2']];
+  function ledger(){
+    var us=DECL.map(function(x){return BY[x[0]];}),rows=[];
+    us.forEach(function(l){us.forEach(function(r){['*','/'].forEach(function(op){
+      if(op==='/'&&l===r)return;
+      var e=l.exp.map(function(v,i){return v+(op==='*'?1:-1)*r.exp[i];});
+      var k=e.join(','),hit=us.filter(function(u){return u.key===k;})[0];
+      if(hit)rows.push('<li><span>'+l.name+' <span class="o">'+(op==='*'?'*':'/')+'</span> '+r.name+' → <span class="res">'+hit.name+'</span></span><span class="dm">'+esc(d(hit))+'</span></li>');
+    });});});
+    return {count:rows.length,html:rows.join('')};
+  }
+  var BENCH=[['Distance','Σ speed × time',371.4,366.7],['Force','max of mass × acceleration',491.4,489.3],['Conversion','Σ km to m',353.3,354.1],['Temperature','Σ °F to °C',731.4,731.2]];
+
+  /* ---------- home ---------- */
+  function home(){
+    var decl=DECL.map(function(x){return x[2]?'[Unit("'+x[1]+'", Of = "'+x[2]+'")]\npublic partial struct '+x[0]+';':'[Unit("'+x[1]+'")] public partial struct '+x[0]+';';}).join('\n');
+    var led=ledger();
+    var gauges=GAUGES.map(function(g){return '<div class="panel gauge"><h3>'+esc(g.title)+'</h3>'+dualScale(g.s)+'<div class="k">declared</div><code class="g">'+hl(g.decl,'cs')+'</code><div class="k">generated</div><code class="g">'+hl(g.gen,'cs')+'</code><p>'+esc(g.note)+'</p></div>';}).join('');
+    var bars=BENCH.map(function(b){var max=800;return '<div class="bar-g"><h3>'+b[0]+'<span>'+esc(b[1])+'</span></h3>'+
+      '<div class="bar"><span>double</span><i style="width:'+(b[2]/max*100).toFixed(1)+'%"></i><b>'+b[2]+' ns</b></div>'+
+      '<div class="bar q"><span>Quantity</span><i style="width:'+(b[3]/max*100).toFixed(1)+'%"></i><b>'+b[3]+' ns</b></div></div>';}).join('');
+    var tempCode='var room = 20.0.DegreesCelsius;           // a point on a scale\nvar rise = 30.0.DegreesCelsius - room;    // 10 K: a difference\nvar warmer = room + 5.0.Kelvins;          // 25 °C\nvar f = room.ToDegreesFahrenheit();       // 68 °F\nvar oops = room + room;                   // error MU0005';
+    var errCode='var a = 100.0.Meters + 9.58.Seconds;\nQuantity<double, Meter> b = 1.5.Kilometers;\nvar c = 120.0.Kilometers / 1.5.Hours;';
+    var errOut='error MU0005: Can\'t add \'Second\' (s) to \'Meter\' (m): they have different dimensions\nerror MU0005: Can\'t use \'Kilometer\' (km) as \'Meter\' (m) without converting it first, with ToMeters()\nerror MU0006: Can\'t divide \'Kilometer\' (km) by \'Hour\' (h): no unit is declared as Kilometer / Hour; declare one with Of = "Kilometer / Hour", or convert the operands first so the result is \'MeterPerSecond\' (m/s)';
+    return '<section class="hero paper"><div class="wrap"><div>'+
+        '<div class="eyebrow"><span class="dimline"></span>Moonad.Units 0.1 · F#’s units of measure for C#</div>'+
+        '<h1>Units in the type.<br>Mistakes at <em>compile time</em>.</h1>'+
+        '<p class="lead">Moonad.Units brings F#’s units of measure to C#. <b>Quantities carry their unit in the type</b>, operators come from dimensional analysis, conversions are exact fractions, and at run time it’s just a number.</p>'+
+        '<div class="cta"><a class="btn pri" href="#/guide/why">Read the guide '+ARROW+'</a><div class="inst"><code><b>dotnet</b> add package Moonad.Units</code><button type="button" id="cp-install">Copy</button></div></div>'+
+        '<ul class="facts"><li><b>1.00×</b>the speed of double</li><li><b>0 B</b>allocated</li><li><b>38</b>units built in</li><li><b>C# 14</b>.NET 10</li></ul>'+
+      '</div>'+benchHtml()+'</div></section>'+
+
+      '<section class="s"><div class="wrap"><div class="eyebrow"><span class="dimline"></span>01 · Dimensional analysis</div>'+
+        '<h2>Declare once. Every operator follows.</h2>'+
+        '<p class="sub">Units are <code>partial</code> structs with a symbol and, for derived units, a definition. The generator works out the exponents of every product and quotient, like F#, and writes the operators whose result is a declared unit. Nothing is declared one by one.</p>'+
+        '<div class="two"><div>'+codeBlock(decl,'c#')+'<p class="sub" style="margin:0;font-size:16.5px">Anything else doesn’t compile: <code>Second * Second</code> has no unit here, so it’s an error that says to declare one with <code>Of = "Second ^ 2"</code>.</p></div>'+
+        '<div class="ledger"><div class="ledger-h"><span>Generated operators</span><b>'+led.count+'</b></div><ol>'+led.html+'</ol></div></div>'+
+      '</div></section>'+
+
+      '<section class="s alt"><div class="wrap"><div class="eyebrow"><span class="dimline"></span>02 · Conversions</div>'+
+        '<h2>Conversions are exact fractions.</h2>'+
+        '<p class="sub">Every unit gets a <code>To</code> method for each unit of the same dimension. Factors come from the definitions as exact fractions, multiplied before they’re divided, so <code>decimal</code> stays exact. And like in F#, nothing converts implicitly.</p>'+
+        '<div class="gauges">'+gauges+'</div>'+
+      '</div></section>'+
+
+      '<section class="s"><div class="wrap"><div class="eyebrow"><span class="dimline"></span>03 · Temperatures</div>'+
+        '<h2>A temperature is a point, not an amount.</h2>'+
+        '<p class="sub">0 °C is 273.15 K, so 10 °C + 10 °C isn’t 20 °C. Degrees Celsius and Fahrenheit are points, <code>QuantityPoint&lt;T, TUnit&gt;</code>: they convert with their offset and subtract into differences, like <code>DateTime</code> and <code>TimeSpan</code>, but can’t be added, multiplied or negated.</p>'+
+        '<div class="panel thermo">'+thermo()+'</div>'+
+        '<div class="two" style="margin-top:28px"><div>'+codeBlock(tempCode,'c#')+'</div><table class="rules"><tbody>'+
+          '<tr><td>point − point</td><td><span class="yes">difference</span>: 30 °C − 20 °C is 10 K</td></tr>'+
+          '<tr><td>point ± difference</td><td><span class="yes">point</span>: 20 °C + 5 K is 25 °C</td></tr>'+
+          '<tr><td>point.ToKelvins()</td><td><span class="yes">quantity</span>, ready for physics</td></tr>'+
+          '<tr><td>point + point</td><td><span class="no">doesn’t compile</span>: it would depend on the zero</td></tr>'+
+          '<tr><td>point × number</td><td><span class="no">doesn’t compile</span>: convert to kelvins first</td></tr>'+
+        '</tbody></table></div>'+
+      '</div></section>'+
+
+      '<section class="s alt"><div class="wrap"><div class="eyebrow"><span class="dimline"></span>04 · The analyzer</div>'+
+        '<h2>Errors that speak in units.</h2>'+
+        '<p class="sub">A mistake is a compiler error, and next to each one, at the same place, an analyzer says what went wrong in terms of units, and what to do about it.</p>'+
+        '<div class="two term"><div>'+codeBlock(errCode,'c#')+'</div><div>'+codeBlock(errOut,'text')+'</div></div>'+
+        '<p class="sub" style="margin:0"><a class="ln" href="#/bench">Try any combination on the bench</a>, or read <a class="ln" href="#/guide/analyzer">the analyzer</a> chapter.</p>'+
+      '</div></section>'+
+
+      '<section class="s"><div class="wrap"><div class="eyebrow"><span class="dimline"></span>05 · Performance</div>'+
+        '<h2>Zero cost, measured.</h2>'+
+        '<p class="sub">A <code>Quantity&lt;double, Meter&gt;</code> is a <code>readonly struct</code> holding only a <code>double</code>: the unit exists only for the compiler. The same loops over 1024 values run at the same speed, with nothing allocated.</p>'+
+        '<div class="panel"><div class="bars">'+bars+'</div><div class="legend"><span><i></i>double</span><span class="q"><i></i>Quantity</span><span>BenchmarkDotNet, .NET 10, lower is better</span></div></div>'+
+      '</div></section>'+
+
+      '<section class="end paper"><div class="wrap"><div class="eyebrow" style="justify-content:center"><span class="dimline"></span>Get started<span class="dimline"></span></div>'+
+        '<h2 style="font-size:clamp(40px,5vw,62px)">Start measuring.</h2>'+
+        '<p class="sub">One package, with the library, the generator, the analyzer and the SI units. .NET 10 and C# 14.</p>'+
+        '<div class="cta"><div class="inst"><code><b>dotnet</b> add package Moonad.Units</code><button type="button" id="cp-install-2">Copy</button></div><a class="btn" href="#/guide/install">Install guide '+ARROW+'</a></div>'+
+      '</div></section>';
+  }
+  function bindHome(){
+    bindBench();
+    [['cp-install','dotnet add package Moonad.Units'],['cp-install-2','dotnet add package Moonad.Units']].forEach(function(c){var b=document.getElementById(c[0]);if(b)b.addEventListener('click',function(){copy(c[1],b);});});
+  }
+
+  /* ---------- guide ---------- */
+  function rail(cur){
+    var idx=NAV.findIndex(function(n){return n[0]===cur;});
+    var items=NAV.map(function(n,i){return '<li><a href="#/guide/'+n[0]+'" class="'+(i===idx?'on':'')+'"'+(i===idx?' aria-current="page"':'')+'><i>'+num(i)+'</i>'+esc(n[1])+'</a></li>';}).join('');
+    var mob=NAV.map(function(n,i){return '<a href="#/guide/'+n[0]+'" class="'+(i===idx?'on':'')+'"><i>'+num(i)+'</i>'+esc(n[1])+'</a>';}).join('');
+    var label=idx<0?'Overview':esc(NAV[idx][1]);
+    return {
+      side:'<aside class="rail" aria-label="Guide"><div class="rail-t">The guide</div><ol>'+items+'</ol></aside>',
+      mob:'<details class="rail-m"><summary><span>'+label+'</span><small>'+(idx<0?'—':num(idx))+' / '+num(NAV.length-1)+'</small></summary><nav aria-label="Guide">'+mob+'</nav></details>'
+    };
+  }
+  /* The first sentence of a chapter, for the overview. */
+  function first(t){var m=/^(.*?[.:])(\s|$)/.exec(t);return m?m[1].replace(/:$/,'.'):t;}
+  function overview(){
+    var r=rail('');
+    var li=NAV.map(function(n,i){return '<li><a href="#/guide/'+n[0]+'"><i>'+num(i)+'</i><b>'+esc(n[1])+'</b><span>'+inl(first(PAGES[n[0]].lead)).replace(/<a [^>]*>|<\/a>/g,'')+'</span></a></li>';}).join('');
+    return '<div class="wrap guide">'+r.side+'<article class="doc">'+r.mob+'<div class="crumb"><span class="dimline"></span>Guide</div><h1>The guide</h1><p>Eleven short chapters: why units, how to install, how quantities and units work, conversions and temperatures, the built-in units, and the details.</p><ul class="overview">'+li+'</ul></article></div>';
+  }
+  function page(key){
+    var p=PAGES[key],i=NAV.findIndex(function(n){return n[0]===key;}),r=rail(key),pv=NAV[i-1],nx=NAV[i+1];
+    var steps='<div class="steps">'+(pv?'<a href="#/guide/'+pv[0]+'"><small>← previous</small><b>'+esc(pv[1])+'</b></a>':'')+
+      (nx?'<a class="nx" href="#/guide/'+nx[0]+'"><small>next →</small><b>'+esc(nx[1])+'</b></a>':'')+'</div>';
+    return '<div class="wrap guide">'+r.side+'<article class="doc">'+r.mob+'<div class="crumb"><span class="dimline"></span>'+num(i)+' · Guide</div><h1>'+esc(p.title)+'</h1>'+p.html+steps+'</article></div>';
+  }
+  function bindCopies(){
+    app.querySelectorAll('.cp').forEach(function(b){
+      b.addEventListener('click',function(){copy(b.closest('.code').querySelector('pre').textContent,b);});
+    });
+  }
+  function copy(text,btn){
+    function ok(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy';},1600);}
+    try{navigator.clipboard.writeText(text).then(ok,function(){});}catch(e){}
+  }
+
+  /* ---------- router ---------- */
+  var TITLE='Moonad.Units — units of measure for C#';
+  function route(){
+    var parts=(location.hash||'#/').replace(/^#\/?/,'').split('/').filter(Boolean),html,title=TITLE,nav='',anchor=null,isHome=false;
+    if(parts[0]==='guide'){
+      var key=parts[1];anchor=parts[2]||null;
+      if(key&&PAGES[key]){html=page(key);title=PAGES[key].title+' — Moonad.Units';nav=key==='cheatsheet'?'cheatsheet':'guide';}
+      else{html=overview();title='Guide — Moonad.Units';nav='guide';}
+    }else{html=home();isHome=true;if(parts[0]==='bench'){anchor='bench';nav='bench';}}
+    app.innerHTML=html;document.title=title;
+    document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-nav')===nav);});
+    if(isHome)bindHome();
+    bindCopies();
+    var target=anchor&&document.getElementById(anchor);
+    if(target)target.scrollIntoView();else window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+
+  /* ---------- search ---------- */
+  var INDEX=[];
+  NAV.forEach(function(n){
+    var p=PAGES[n[0]];
+    INDEX.push({t:p.title,s:'Guide',h:'#/guide/'+n[0],x:p.text});
+    p.toc.forEach(function(h){INDEX.push({t:h[1],s:p.title,h:'#/guide/'+n[0]+'/'+h[0],x:''});});
+  });
+  U.forEach(function(u){INDEX.push({t:u.name+' ('+u.symbol+')',s:u.group==='Imperial'?'Imperial units':'SI units',h:'#/guide/si',x:u.plural+' '+Engine.dimension(u.exp,u.scale)});});
+  INDEX.push({t:'Bench',s:'Try units in the browser',h:'#/bench',x:'calculator playground try'});
+  var dlg=document.getElementById('dlg'),q=document.getElementById('q'),res=document.getElementById('res'),hits=[],cur=0,opener=null;
+  function norm(s){return s.toLowerCase().replace(/[^a-z0-9#°]+/g,' ');}
+  function search(){
+    var terms=norm(q.value).split(' ').filter(Boolean);
+    hits=INDEX.map(function(e){
+      var t=norm(e.t+' '+e.s),x=norm(e.x||''),score=0;
+      for(var i=0;i<terms.length;i++){if(t.indexOf(terms[i])>=0)score+=3;else if(x.indexOf(terms[i])>=0)score+=1;else return null;}
+      return {e:e,score:score};
+    }).filter(Boolean).sort(function(a,b){return b.score-a.score;}).slice(0,30).map(function(h){return h.e;});
+    cur=0;draw();
+  }
+  function draw(){
+    res.innerHTML=hits.length?hits.map(function(e,i){return '<li role="option" aria-selected="'+(i===cur)+'"><a href="'+e.h+'" class="'+(i===cur?'sel':'')+'"><b>'+esc(e.t)+'</b><span>'+esc(e.s)+'</span></a></li>';}).join(''):'<li class="empty">No results for “'+esc(q.value)+'”</li>';
+    var s=res.querySelector('.sel');if(s)s.scrollIntoView({block:'nearest'});
+  }
+  function open(){opener=document.activeElement;dlg.classList.add('open');q.value='';search();q.focus();}
+  function close(){dlg.classList.remove('open');if(opener&&opener.focus)opener.focus();}
+  document.getElementById('open-search').addEventListener('click',open);
+  q.addEventListener('input',search);
+  q.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){e.preventDefault();cur=Math.min(cur+1,hits.length-1);draw();}
+    else if(e.key==='ArrowUp'){e.preventDefault();cur=Math.max(cur-1,0);draw();}
+    else if(e.key==='Enter'&&hits[cur]){e.preventDefault();close();location.hash=hits[cur].h.slice(1);}
+  });
+  res.addEventListener('click',function(e){if(e.target.closest('a'))close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)close();});
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dlg.classList.contains('open')?close():open();}
+    else if(e.key==='/'&&!dlg.classList.contains('open')&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();open();}
+    else if(e.key==='Escape'&&dlg.classList.contains('open'))close();
+  });
+
+  /* ---------- theme ---------- */
+  document.getElementById('theme').addEventListener('click',function(){
+    var c=root.getAttribute('data-theme');
+    if(!c)c=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    var n=c==='dark'?'light':'dark';
+    root.setAttribute('data-theme',n);
+    try{localStorage.setItem('moonad-units-theme',n);}catch(e){}
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
